@@ -1,0 +1,291 @@
+/* --- FUENTE MUSICAL PROFESIONAL SMuFL (BRAVURA, OFFLINE) --- */
+@font-face {
+    font-family: 'Bravura';
+    src: url('../vendor/fonts/Bravura.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+.smufl-glyph {
+    font-family: 'Bravura', 'Segoe UI Symbol', serif;
+    font-size: 40px;
+    user-select: none;
+}
+
+/* --- VARIABLES DE TEMA --- */
+:root {
+    /* TEMA CLARO */
+    --bg-body: #f3f4f6;
+    --bg-panel: #ffffff;
+    --bg-header: #f9fafb;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border-base: #e5e7eb;
+    --primary: #3b82f6; /* Blue 500 */
+    --primary-text: #ffffff;
+    --accent: #2563eb;
+
+    /* Visualización */
+    --viz-stroke: #cbd5e1;
+    --viz-fill: #f8fafc;
+    --viz-active: #3b82f6;
+    --viz-active-text: #ffffff;
+    --viz-ghost: #dbeafe;
+
+    /* Triángulos Tonnetz */
+    --tri-major: rgba(59, 130, 246, 0.08);
+    --tri-minor: rgba(236, 72, 153, 0.08);
+    --tri-major-hover: rgba(59, 130, 246, 0.25);
+    --tri-minor-hover: rgba(236, 72, 153, 0.25);
+    --tri-major-active: rgba(59, 130, 246, 0.42);
+    --tri-minor-active: rgba(236, 72, 153, 0.42);
+    --tri-ghost: rgba(148, 163, 184, 0.24);
+
+    /* Piano */
+    --piano-white: #ffffff;
+    --piano-black: #1f2937;
+    --piano-active: #3b82f6;
+
+    /* Voces */
+    --voice-common-bg: #dcfce7;
+    --voice-common-text: #15803d;
+
+    /* Hover */
+    --hover-bg: #eff6ff;
+}
+
+html.dark {
+    /* TEMA OSCURO (NEÓN) */
+    --bg-body: #0f172a; /* Slate 900 */
+    --bg-panel: #1e293b; /* Slate 800 */
+    --bg-header: #334155; /* Slate 700 */
+    --text-main: #f1f5f9; /* Slate 100 */
+    --text-muted: #94a3b8; /* Slate 400 */
+    --border-base: #475569; /* Slate 600 */
+    --primary: #06b6d4; /* Cyan 500 */
+    --primary-text: #0f172a;
+    --accent: #22d3ee; /* Cyan 400 */
+
+    /* Visualización */
+    --viz-stroke: #475569;
+    --viz-fill: #334155;
+    --viz-active: #22d3ee;
+    --viz-active-text: #0f172a;
+    --viz-ghost: #1e3a8a;
+
+    /* Triángulos Tonnetz (estilo ICO neón) */
+    --tri-major: rgba(34, 211, 238, 0.08);
+    --tri-minor: rgba(244, 114, 182, 0.08);
+    --tri-major-hover: rgba(34, 211, 238, 0.28);
+    --tri-minor-hover: rgba(244, 114, 182, 0.28);
+    --tri-major-active: rgba(34, 211, 238, 0.45);
+    --tri-minor-active: rgba(244, 114, 182, 0.45);
+    --tri-ghost: rgba(99, 102, 241, 0.24);
+
+    /* Piano */
+    --piano-white: #e2e8f0;
+    --piano-black: #020617;
+    --piano-active: #f472b6; /* Pink Neon */
+
+    /* Voces */
+    --voice-common-bg: #064e3b;
+    --voice-common-text: #34d399;
+
+    /* Hover */
+    --hover-bg: #1e3a8a;
+}
+
+/* Transiciones suaves */
+body, .panel, button, input, select, textarea {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* SVG Styles dinámicos */
+.node-base { fill: var(--viz-fill); stroke: var(--viz-stroke); transition: all 0.25s; cursor: pointer; }
+.circle-node-group { cursor: pointer; }
+.circle-node-group:hover .node-base { stroke: var(--accent); stroke-width: 2px; filter: drop-shadow(0 0 4px var(--accent)); }
+.node-text { fill: var(--text-muted); pointer-events: none; user-select: none; font-size: 10px; }
+.node-active { fill: var(--viz-active) !important; stroke: var(--accent) !important; }
+.node-active-text { fill: var(--viz-active-text) !important; font-weight: bold; }
+.node-ghost { fill: var(--viz-ghost) !important; opacity: 0.65; }
+.line-connection { stroke: var(--border-base); stroke-width: 1px; pointer-events: none; }
+.op-label-text { fill: var(--text-muted); font-size: 9px; font-weight: bold; text-anchor: middle; alignment-baseline: middle; pointer-events: none; }
+.op-label-bg { fill: var(--bg-panel); stroke: var(--border-base); pointer-events: none; }
+.pole-line { stroke: var(--accent); stroke-width: 1px; stroke-dasharray: 4; opacity: 0.5; pointer-events: none; }
+
+/* Triángulos del Tonnetz */
+.tonnetz-triangle {
+    cursor: pointer;
+    stroke: transparent;
+    transition: fill 0.2s ease, stroke 0.2s ease;
+}
+.tonnetz-triangle.major { fill: var(--tri-major); }
+.tonnetz-triangle.minor { fill: var(--tri-minor); }
+.tonnetz-triangle.major:hover { fill: var(--tri-major-hover); stroke: var(--primary); stroke-width: 1.5px; }
+.tonnetz-triangle.minor:hover { fill: var(--tri-minor-hover); stroke: #f472b6; stroke-width: 1.5px; }
+.tonnetz-triangle.tri-ghost { fill: var(--tri-ghost) !important; }
+.tonnetz-triangle.major.tri-active { fill: var(--tri-major-active) !important; stroke: var(--accent); stroke-width: 2px; }
+.tonnetz-triangle.minor.tri-active { fill: var(--tri-minor-active) !important; stroke: #f472b6; stroke-width: 2px; }
+.tonnetz-tri-label {
+    font-size: 8px;
+    font-weight: 700;
+    fill: var(--text-main);
+    opacity: 0.72;
+    pointer-events: none;
+    user-select: none;
+    text-anchor: middle;
+    alignment-baseline: middle;
+}
+
+/* Rastro de Transformación y Ruta Más Corta en Tonnetz */
+.tonnetz-triangle.tri-trail {
+    fill: rgba(245, 158, 11, 0.34) !important;
+    stroke: rgba(245, 158, 11, 0.75);
+    stroke-width: 1.4px;
+}
+.tonnetz-triangle.tri-route-preview {
+    fill: rgba(34, 211, 238, 0.28) !important;
+    stroke: #22d3ee;
+    stroke-width: 1.8px;
+    stroke-dasharray: 4 2;
+}
+.tonnetz-trail-layer, .tonnetz-route-layer {
+    pointer-events: none;
+}
+.tonnetz-trail-line {
+    stroke: #f59e0b;
+    stroke-width: 2.5px;
+    stroke-linecap: round;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.6));
+}
+.tonnetz-route-line {
+    stroke: #22d3ee;
+    stroke-width: 2.6px;
+    stroke-dasharray: 5 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.8));
+}
+.tonnetz-trail-dot {
+    fill: #f59e0b;
+    stroke: #0f172a;
+    stroke-width: 1.2px;
+}
+.tonnetz-route-dot {
+    fill: #06b6d4;
+    stroke: #0f172a;
+    stroke-width: 1.2px;
+}
+.tonnetz-trail-num {
+    fill: #0f172a;
+    font-size: 8px;
+    font-weight: 800;
+    user-select: none;
+}
+.tonnetz-op-badge-bg {
+    fill: var(--bg-panel);
+    stroke: #f59e0b;
+    stroke-width: 1px;
+}
+.tonnetz-op-badge-text {
+    fill: var(--text-main);
+    font-size: 8px;
+    font-weight: 800;
+    user-select: none;
+}
+
+/* Pentagrama Interactivo SVG (SMuFL Bravura) */
+.staff-line { stroke: var(--text-muted); stroke-width: 1px; opacity: 0.65; }
+.staff-ledger { stroke: var(--text-muted); stroke-width: 1.1px; opacity: 0.85; }
+.staff-clef { fill: var(--text-main); opacity: 0.9; }
+.staff-note-active { fill: var(--accent); }
+.staff-note-prev { fill: var(--text-muted); opacity: 0.5; }
+.staff-acc { fill: var(--text-muted); opacity: 0.7; }
+.staff-acc-active { fill: var(--accent); }
+.staff-label { fill: var(--text-muted); font-size: 10px; font-weight: 600; }
+.staff-label-active { fill: var(--accent); font-size: 10px; font-weight: 800; }
+
+/* Partitura Editorial Completa (Grand Staff SMuFL) */
+.score-sheet-svg { min-width: 560px; max-height: 280px; }
+.score-paper { fill: #fffdf9; stroke: #e5e7eb; stroke-width: 1px; }
+.score-ink { fill: #111827; }
+.score-note-active { fill: #2563eb; }
+.score-staff-line { stroke: #374151; stroke-width: 0.95px; }
+.score-barline { stroke: #1f2937; stroke-width: 1.1px; }
+.score-barline-final { stroke: #111827; stroke-width: 3.2px; }
+.score-brace { fill: none; stroke: #111827; stroke-width: 2.4px; stroke-linecap: round; }
+.score-ledger { stroke: #1f2937; stroke-width: 1.1px; }
+.score-measure-bg { fill: transparent; cursor: pointer; transition: fill 0.2s; }
+.score-measure-bg:hover { fill: rgba(59, 130, 246, 0.08); }
+.score-measure-bg.active { fill: rgba(59, 130, 246, 0.14); stroke: rgba(59, 130, 246, 0.45); stroke-width: 1px; }
+.score-op-arc { fill: none; stroke: #94a3b8; stroke-width: 1.3px; }
+.score-op-arc.active { stroke: #2563eb; stroke-width: 2px; }
+.score-op-pill { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1px; }
+.score-op-pill.active { fill: #2563eb; stroke: #1d4ed8; }
+.score-op-text { fill: #334155; font-size: 9.5px; font-weight: 800; }
+.score-op-text.active { fill: #ffffff; }
+.score-chord-label { fill: #374151; font-size: 11px; font-weight: 700; }
+.score-chord-label.active { fill: #2563eb; font-size: 12px; font-weight: 800; }
+
+/* Piano */
+.piano-key { stroke: var(--text-main); stroke-width: 1px; transition: fill 0.1s; cursor: pointer; touch-action: manipulation; }
+.piano-key.white { fill: var(--piano-white); }
+.piano-key.black { fill: var(--piano-black); }
+.piano-key:hover { opacity: 0.85; }
+.piano-key.active { fill: var(--piano-active) !important; filter: drop-shadow(0 0 5px var(--piano-active)); }
+
+/* Voces */
+.voice-row { cursor: pointer; transition: background 0.2s; border-bottom: 1px solid var(--border-base); }
+.voice-row:hover { background-color: var(--hover-bg); }
+.common-tone { background-color: var(--voice-common-bg); color: var(--voice-common-text); font-weight: bold; padding: 0 4px; border-radius: 4px; }
+
+/* Botón Quiz */
+.quiz-btn { border: 1px solid var(--border-base); background: var(--bg-panel); color: var(--text-main); }
+.quiz-btn:hover { border-color: var(--primary); }
+.quiz-btn.correct { background: var(--voice-common-bg); color: var(--voice-common-text); border-color: var(--voice-common-text); }
+.quiz-btn.wrong { background: rgba(239, 68, 68, 0.2); color: #ef4444; border-color: #ef4444; }
+
+/* Toggle */
+.toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-base); transition: .4s; border-radius: 34px; }
+.toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .toggle-slider { background-color: var(--primary); }
+input:checked + .toggle-slider:before { transform: translateX(20px); }
+
+/* Modales */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(3px);
+}
+.show { opacity: 1 !important; visibility: visible !important; }
+
+/* Zoom de Partitura */
+#scoreZoomImg {
+    transition: transform 0.2s ease;
+    transform-origin: center center;
+}
+
+/* Pestañas */
+.tab-btn { padding: 8px 12px; border-bottom: 2px solid transparent; font-weight: 500; color: var(--text-muted); font-size: 0.85rem; }
+.tab-btn.active { border-bottom-color: var(--primary); color: var(--primary); font-weight: 700; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* Scrollbar */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background-color: var(--border-base); border-radius: 20px; }
