@@ -7,6 +7,15 @@ let currentTimbre = 'piano';
 let arpeggioSpeedMs = 150;
 let isPlayingHistory = false;
 let historyPlaybackTimers = [];
+let historyBpm = 90;
+let historyLoopEnabled = false;
+let historyPlayAsArpeggio = false;
+
+function setHistoryBpm(bpm) {
+    historyBpm = Math.max(50, Math.min(180, parseInt(bpm, 10) || 90));
+    const lbl = getElement('historyBpmVal');
+    if (lbl) lbl.textContent = `${historyBpm} BPM`;
+}
 
 const TIMBRE_PRESETS = {
     piano: {
@@ -194,21 +203,12 @@ function stopHistoryPlayback() {
     if (btn) btn.innerHTML = '▶ Reproducir';
 }
 
-function toggleHistoryPlayback() {
-    if (isPlayingHistory) {
-        stopHistoryPlayback();
-        return;
-    }
-    if (!history || history.length === 0) return;
+function runHistorySequencePass() {
+    if (!isPlayingHistory || !history || history.length === 0) return;
 
-    startAudioContext();
-    isPlayingHistory = true;
-    const btn = getElement('playHistoryBtn');
-    if (btn) btn.innerHTML = '⏹ Detener';
+    // 2 tiempos por acorde según BPM
+    const stepDurationMs = Math.round((60 / historyBpm) * 2000);
 
-    const stepDurationMs = 1150;
-
-    // Paso 0: acorde inicial
     const firstEntry = history[0];
     const startTriad = getTriadByName(firstEntry.from);
 
@@ -242,18 +242,44 @@ function toggleHistoryPlayback() {
             }
 
             if (!isMuted) {
-                const notes = step.midi.map(m => Tone.Frequency(m, "midi").toNote());
-                synth.triggerAttackRelease(notes, "2n");
+                if (historyPlayAsArpeggio) {
+                    playArpeggio(step.midi);
+                } else {
+                    const notes = step.midi.map(m => Tone.Frequency(m, "midi").toNote());
+                    synth.triggerAttackRelease(notes, "2n");
+                }
             }
             highlightKeys(step.midi);
 
             if (i === sequence.length - 1) {
-                const endTimer = setTimeout(() => stopHistoryPlayback(), stepDurationMs);
+                const endTimer = setTimeout(() => {
+                    if (!isPlayingHistory) return;
+                    if (historyLoopEnabled) {
+                        runHistorySequencePass();
+                    } else {
+                        stopHistoryPlayback();
+                    }
+                }, stepDurationMs);
                 historyPlaybackTimers.push(endTimer);
             }
         }, i * stepDurationMs);
         historyPlaybackTimers.push(timer);
     });
+}
+
+function toggleHistoryPlayback() {
+    if (isPlayingHistory) {
+        stopHistoryPlayback();
+        return;
+    }
+    if (!history || history.length === 0) return;
+
+    startAudioContext();
+    isPlayingHistory = true;
+    const btn = getElement('playHistoryBtn');
+    if (btn) btn.innerHTML = '⏹ Detener';
+
+    runHistorySequencePass();
 }
 
 // --- EXPORTACIÓN A MIDI (.mid) Y TEXTO (.txt) ---

@@ -2,10 +2,14 @@
 <html lang="es" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="theme-color" content="#06b6d4">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Neo-Riemanniano">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <title>Explorador Neo-Riemanniano</title>
     <!-- Dependencias Locales (100% Offline para APK y Web) -->
     <script src="vendor/tailwindcss.js"></script>
@@ -17,7 +21,7 @@
     <!-- Controlador de Intro (bloquea interacciones desde el primer instante) -->
     <script src="js/intro.js"></script>
 </head>
-<body class="bg-bgBody text-textMain min-h-screen intro-active">
+<body class="bg-bgBody text-textMain min-h-screen intro-active overflow-x-hidden">
 
     <!-- PANTALLA DE INTRO (5 SEGUNDOS, NO OMITIBLE) -->
     <div id="introOverlay" role="presentation" aria-label="Cargando Explorador Neo-Riemanniano">
@@ -34,334 +38,514 @@
         </div>
     </div>
 
-    <!-- CONTENEDOR PRINCIPAL EXPANDIDO -->
-    <div class="container p-2 sm:p-3 mx-auto w-full max-w-[99%]">
+    <!-- CONTENEDOR PRINCIPAL EXPANDIDO (Espacio inferior seguro en móvil para la barra fija) -->
+    <div class="w-full max-w-[99%] mx-auto px-2 sm:px-3 pt-2.5 pb-28 lg:pb-6 overflow-x-hidden">
 
-        <!-- HEADER CENTRADO -->
-        <header class="grid grid-cols-[44px_1fr_44px] sm:grid-cols-[56px_1fr_56px] items-center mb-3 gap-2">
-            <div></div>
-            <div class="text-center">
-                <h1 class="text-lg sm:text-2xl font-bold inline-flex items-center justify-center gap-2 flex-wrap">
-                    <span class="text-2xl sm:text-3xl text-accent">✦</span>
-                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+        <!-- HEADER CENTRADO ESTILO APP NATIVA -->
+        <header class="grid grid-cols-[44px_1fr_44px] sm:grid-cols-[88px_1fr_88px] items-center mb-3 gap-2">
+            <div class="flex items-center justify-start">
+                <button id="glossaryButton" class="w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/15 to-cyan-500/15 border border-indigo-400/30 text-indigo-600 dark:text-cyan-300 hover:scale-105 shadow-sm active:scale-95 transition-all" title="Ayuda, Teoría y Bibliografía">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <path d="M4 5.5C4 4.67 4.67 4 5.5 4H11C11.55 4 12 4.45 12 5V19.5C12 18.67 11.33 18 10.5 18H5.5C4.67 18 4 17.33 4 16.5V5.5Z" fill="#6366f1" fill-opacity="0.28" stroke="#4f46e5" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M20 5.5C20 4.67 19.33 4 18.5 4H13C12.45 4 12 4.45 12 5V19.5C12 18.67 12.67 18 13.5 18H18.5C19.33 18 20 17.33 20 16.5V5.5Z" fill="#06b6d4" fill-opacity="0.28" stroke="#0891b2" stroke-width="1.8" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="text-center min-w-0">
+                <h1 class="text-base sm:text-2xl font-extrabold tracking-tight inline-flex items-center justify-center gap-1.5 flex-wrap">
+                    <span class="text-xl sm:text-2xl text-accent">✦</span>
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-blue-500 to-cyan-500 dark:from-cyan-400 dark:via-sky-300 dark:to-pink-400">
                         Explorador <span class="whitespace-nowrap">Neo-Riemanniano</span>
                     </span>
                 </h1>
-                <p class="text-[11px] sm:text-xs text-textMuted -mt-0.5">La geometría de las relaciones armónicas.</p>
+                <p class="text-[11px] sm:text-xs text-textMuted truncate">La geometría de las relaciones armónicas.</p>
             </div>
-            <div class="flex justify-end">
-                <button id="themeToggleBtn" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-bgPanel border border-borderBase shadow-sm hover:shadow-md transition-all text-lg sm:text-xl shrink-0" title="Cambiar Tema (Tecla: D)">
+            <div class="flex items-center justify-end">
+                <button id="themeToggleBtn" class="w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-amber-400/20 to-orange-500/15 border border-amber-400/35 shadow-sm hover:scale-105 active:scale-95 transition-all text-lg" title="Cambiar Tema (Tecla: D)">
                     🌞
                 </button>
             </div>
         </header>
 
-        <!-- BARRA DE CONTROL GLOBAL -->
-        <div class="bg-bgPanel border border-borderBase rounded-xl p-3 shadow-sm mb-4 flex flex-wrap items-center gap-3">
-            <!-- Acorde Inicio -->
-            <div id="startChordContainer" class="flex items-center gap-2 min-w-[170px] flex-1">
-                <span class="text-xs font-bold uppercase text-textMuted tracking-wider shrink-0">Inicio:</span>
-                <select id="startChord" class="w-full bg-bgBody border border-borderBase rounded px-2.5 py-1.5 text-sm focus:outline-none focus:border-primary text-textMain"></select>
-            </div>
-
-            <!-- Toggle Enharmonic -->
-            <div class="flex items-center gap-2 px-3 border-l border-borderBase">
-                <span class="text-xs font-bold text-textMuted">♯</span>
-                <label class="toggle-switch" title="Enarmonía (Tecla: E)">
-                    <input type="checkbox" id="enharmonicToggle">
-                    <span class="toggle-slider"></span>
-                </label>
-                <span class="text-xs font-bold text-textMuted">♭</span>
-            </div>
-
-            <!-- Timbre -->
-            <div class="flex items-center gap-2 px-3 border-l border-borderBase">
-                <span class="text-[10px] uppercase text-textMuted font-bold hidden sm:inline">Timbre:</span>
-                <select id="timbreSelect" class="bg-bgBody border border-borderBase rounded px-2 py-1 text-xs text-textMain focus:outline-none focus:border-primary" title="Seleccionar Timbre">
-                    <option value="piano">🎹 Piano Eléctrico</option>
-                    <option value="pad">🎶 Órgano / Pad</option>
-                    <option value="strings">🎻 Cuerdas Synth</option>
-                    <option value="harpsichord">🎼 Clavecín</option>
-                </select>
-            </div>
-
-            <!-- Audio: Volumen & Arpegio -->
-            <div class="flex items-center gap-3 px-3 border-l border-borderBase">
-                <div class="flex flex-col">
-                    <span class="text-[10px] uppercase text-textMuted font-bold">Vol</span>
-                    <input type="range" id="volumeSlider" min="-30" max="0" value="-10" class="w-20 h-1 bg-borderBase rounded-lg appearance-none cursor-pointer">
+        <!-- BARRA DE CONTROL GLOBAL (Visible siempre en Desktop; en Móvil aparece en la pestaña "Más") -->
+        <section data-mobile-tab="more" class="mobile-tab-section lg:block mb-4">
+            <div class="app-card p-3 sm:p-3.5 flex flex-wrap items-center gap-3">
+                <!-- Acorde Inicio -->
+                <div id="startChordContainer" class="flex items-center gap-2 min-w-[160px] flex-1">
+                    <span class="text-[11px] font-bold uppercase text-textMuted tracking-wider shrink-0">Inicio</span>
+                    <select id="startChord" class="w-full min-w-0 bg-bgBody border border-borderBase rounded-xl px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:border-primary text-textMain"></select>
                 </div>
-                <div class="flex flex-col" title="Velocidad de Arpegio">
-                    <span class="text-[10px] uppercase text-textMuted font-bold">Vel. Arp</span>
-                    <input type="range" id="arpeggioSpeedSlider" min="60" max="300" value="150" class="w-16 h-1 bg-borderBase rounded-lg appearance-none cursor-pointer">
+
+                <!-- Toggle Enharmonic -->
+                <div class="flex items-center gap-2 px-2.5 sm:border-l border-borderBase">
+                    <span class="text-xs font-bold text-textMuted">♯</span>
+                    <label class="toggle-switch" title="Enarmonía (Tecla: E)">
+                        <input type="checkbox" id="enharmonicToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="text-xs font-bold text-textMuted">♭</span>
                 </div>
-                <button id="muteButton" class="w-8 h-8 flex items-center justify-center rounded bg-bgBody border border-borderBase hover:border-primary transition-colors text-textMain" title="Silenciar (Tecla: M)">🔊</button>
-            </div>
 
-            <!-- Actions -->
-            <div class="flex items-center gap-2 ml-auto">
-                <button id="midiConnectBtn" class="px-2.5 py-1.5 text-xs sm:text-sm rounded bg-bgBody border border-borderBase hover:border-primary transition-colors text-textMain font-medium" title="Conectar teclado MIDI físico (USB / OTG)">🎹 MIDI</button>
-                <button id="resetButton" class="px-3 py-1.5 text-xs sm:text-sm rounded bg-bgBody border border-borderBase hover:bg-borderBase transition-colors text-textMain font-medium" title="Atajo: Backspace">↺ Reset</button>
-                <button id="glossaryButton" class="px-3 py-1.5 text-xs sm:text-sm font-bold text-accent rounded bg-bgBody border border-accent hover:bg-accent hover:text-white transition-colors">? Ayuda</button>
-            </div>
-        </div>
+                <!-- Timbre -->
+                <div class="flex items-center gap-2 px-2.5 sm:border-l border-borderBase">
+                    <span class="text-[10px] uppercase text-textMuted font-bold hidden xl:inline">Timbre</span>
+                    <select id="timbreSelect" class="bg-bgBody border border-borderBase rounded-xl px-2.5 py-1.5 text-xs font-medium text-textMain focus:outline-none focus:border-primary" title="Seleccionar Timbre">
+                        <option value="piano">🎹 Piano Eléctrico</option>
+                        <option value="pad">🎶 Órgano / Pad</option>
+                        <option value="strings">🎻 Cuerdas Synth</option>
+                        <option value="harpsichord">🎼 Clavecín</option>
+                    </select>
+                </div>
 
-        <!-- PANEL DE ANÁLISIS (Oculto por defecto) -->
-        <div id="analysisControls" class="hidden bg-bgPanel border-2 border-primary rounded-xl p-4 mb-4 relative">
+                <!-- Audio: Volumen & Arpegio -->
+                <div class="flex items-center gap-3 px-2.5 sm:border-l border-borderBase">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] uppercase text-textMuted font-bold">Vol</span>
+                        <input type="range" id="volumeSlider" min="-30" max="0" value="-10" class="w-20 h-1.5 accent-indigo-600 bg-borderBase rounded-lg cursor-pointer">
+                    </div>
+                    <div class="flex flex-col" title="Velocidad de Arpegio">
+                        <span class="text-[10px] uppercase text-textMuted font-bold">Arpegio</span>
+                        <input type="range" id="arpeggioSpeedSlider" min="60" max="300" value="150" class="w-16 h-1.5 accent-indigo-600 bg-borderBase rounded-lg cursor-pointer">
+                    </div>
+                    <button id="muteButton" class="w-9 h-9 flex items-center justify-center rounded-xl bg-bgBody border border-borderBase hover:border-primary active:scale-95 transition-all text-textMain" title="Silenciar (Tecla: M)">🔊</button>
+                </div>
+
+                <!-- Acciones MIDI y Reset -->
+                <div class="flex items-center gap-2 ml-auto">
+                    <button id="midiConnectBtn" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-bgBody border border-borderBase hover:border-primary active:scale-95 transition-all text-textMain" title="Conectar teclado MIDI físico (USB / OTG)">🎹 MIDI</button>
+                    <button id="resetButton" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-bgBody border border-borderBase hover:border-rose-400 hover:text-rose-500 active:scale-95 transition-all text-textMain" title="Atajo: Backspace">↺ Reset</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL DE ANÁLISIS GUIADO (Visible al seleccionar obra; en móvil aparece en "Estudio") -->
+        <div id="analysisControls" class="hidden app-card border-2 border-primary p-4 mb-5 relative">
             <div class="flex justify-between items-center mb-3 gap-2">
-                <h3 class="font-bold text-base sm:text-lg text-primary">Análisis Guiado: <span id="analysisTitle" class="text-textMain"></span></h3>
-                <button id="exitAnalysisBtn" class="text-xs px-3 py-1 rounded border border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition-colors shrink-0">✕ Salir (Esc)</button>
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/15 text-primary shrink-0">Análisis</span>
+                    <h3 class="font-bold text-sm sm:text-lg text-textMain truncate" id="analysisTitle"></h3>
+                </div>
+                <button id="exitAnalysisBtn" class="text-xs px-3 py-1.5 rounded-xl font-semibold border border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white active:scale-95 transition-all shrink-0">✕ Salir</button>
             </div>
-            <div class="flex flex-col gap-4">
-                <!-- IMAGEN GRANDE Y AMPLIABLE -->
-                <div id="analysisScoreContainer" class="w-full bg-white rounded p-2 flex items-center justify-center border border-borderBase shadow-inner min-h-[220px] sm:min-h-[340px] relative overflow-hidden">
-                    <!-- Image inserted via JS -->
+            <div class="flex flex-col gap-3">
+                <div id="analysisScoreContainer" class="w-full bg-white rounded-xl p-2 flex items-center justify-center border border-borderBase shadow-inner min-h-[200px] sm:min-h-[260px] relative overflow-hidden">
+                    <!-- Partitura SMuFL o PNG insertada por JS -->
                 </div>
                 <div class="w-full flex flex-col">
-                    <div id="analysisExplanation" class="flex-grow bg-bgBody p-3 sm:p-4 rounded border border-borderBase mb-2 text-sm overflow-y-auto text-textMain max-h-[160px]"></div>
-                    <div id="analysisCitation" class="text-xs text-textMuted italic mb-3 text-center"></div>
-                    <div class="flex gap-2 mt-auto">
-                        <button id="prevStepBtn" class="flex-1 py-2 rounded bg-bgBody border border-borderBase hover:border-primary text-textMain disabled:opacity-40">← Anterior</button>
-                        <button id="nextStepBtn" class="flex-1 py-2 rounded bg-primary text-primaryText font-bold shadow-lg hover:brightness-110 disabled:opacity-40">Siguiente →</button>
+                    <div id="analysisExplanation" class="bg-bgBody p-3 rounded-xl border border-borderBase mb-2 text-sm overflow-y-auto text-textMain max-h-[140px]"></div>
+                    <div id="analysisCitation" class="text-[11px] text-textMuted italic mb-3 text-center"></div>
+                    <div class="flex gap-2">
+                        <button id="prevStepBtn" class="flex-1 py-2.5 rounded-xl bg-bgBody border border-borderBase hover:border-primary text-textMain font-semibold text-sm active:scale-95 disabled:opacity-40">← Anterior</button>
+                        <button id="nextStepBtn" class="flex-1 py-2.5 rounded-xl bg-primary text-primaryText font-bold text-sm shadow-md hover:brightness-110 active:scale-95 disabled:opacity-40">Siguiente →</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- GRID PRINCIPAL (Adaptable a Móvil / APK y Escritorio) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        <!-- SEGMENTED CONTROL SOLO EN MÓVIL/TABLET PARA LA PESTAÑA TONNETZ -->
+        <div data-mobile-tab="tonnetz" class="mobile-tab-section lg:hidden mb-3">
+            <div class="flex p-1 rounded-xl bg-bgPanel border border-borderBase shadow-sm">
+                <button id="subTabTonnetzBtn" class="segmented-btn active" type="button">Tonnetz Interactivo</button>
+                <button id="subTabCircleBtn" class="segmented-btn" type="button">Ciclo L/P · R/N</button>
+            </div>
+        </div>
 
-            <!-- Círculo Hexatónico -->
-            <div class="bg-bgPanel border border-borderBase rounded-xl shadow-sm flex flex-col min-h-[360px] sm:min-h-[440px] lg:min-h-[580px] lg:h-[74vh]">
-                <div class="p-3 border-b border-borderBase bg-bgHeader rounded-t-xl flex justify-between items-center shrink-0">
+        <!-- GRID PRINCIPAL EN PANTALLA GRANDE (>= 1024px: Tonnetz protagonista) / PESTAÑAS EN MÓVIL (< 1024px) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5">
+
+            <!-- COLUMNA 1: CICLO HEXATÓNICO / REGIÓN DE WEITZMANN -->
+            <section id="circleCardPane" data-mobile-tab="tonnetz" class="mobile-tab-section mobile-subpane-hidden lg:flex lg:col-span-3 app-card flex-col min-h-[380px] lg:min-h-[580px] lg:h-[74vh] overflow-hidden">
+                <div class="px-4 py-3 border-b border-borderBase bg-bgHeader flex justify-between items-center shrink-0">
                     <div>
-                        <span class="font-bold text-sm text-textMain" id="circleTitle">Círculo Hexatónico</span>
+                        <span class="font-bold text-sm text-textMain" id="circleTitle">Ciclo Hexatónico</span>
                         <span class="block text-[10px] text-textMuted">Toca cualquier acorde para saltar</span>
                     </div>
-                    <div class="flex items-center gap-2 text-xs text-textMuted">
-                        <span>L/P</span>
-                        <label class="toggle-switch scale-75" title="Atajo: V">
+                    <div class="flex items-center gap-2 text-xs font-bold text-textMuted">
+                        <span class="text-indigo-500">L/P</span>
+                        <label class="toggle-switch scale-90" title="Atajo: V">
                             <input type="checkbox" id="vizToggle">
                             <span class="toggle-slider"></span>
                         </label>
-                        <span>R/N</span>
+                        <span class="text-cyan-500">R/N</span>
                     </div>
                 </div>
                 <div class="flex-grow relative flex flex-col items-center justify-center p-2 overflow-hidden">
                     <div id="hexatonicCircle" class="w-full h-full flex items-center justify-center">
                         <svg width="100%" height="100%" viewBox="-50 -50 400 400" preserveAspectRatio="xMidYMid meet"></svg>
                     </div>
-                    <div class="absolute bottom-2 left-2 right-2 bg-bgBody/80 backdrop-blur-sm p-2 rounded text-center text-xs border border-borderBase text-textMain">
-                        Ciclo: <span id="currentHexatonicCycle" class="font-bold text-accent">-</span> | Región: <span id="currentWeitzmannRegion" class="font-bold text-accent">-</span>
+                    <div class="absolute bottom-2.5 left-3 right-3 bg-bgBody/90 backdrop-blur-sm px-2.5 py-1.5 rounded-xl text-center text-[11px] border border-borderBase text-textMain flex flex-wrap items-center justify-between gap-1.5">
+                        <div>
+                            Ciclo: <span id="currentHexatonicCycle" class="font-bold text-primary">-</span>
+                            <span class="mx-1 text-textMuted">•</span>
+                            Región: <span id="currentWeitzmannRegion" class="font-bold text-accent">-</span>
+                        </div>
+                        <div class="flex items-center gap-1" title="Cube Dance: saltar entre los 4 sistemas hexatónicos">
+                            <button type="button" data-cube-cycle="0" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-bgPanel border border-borderBase hover:border-amber-500 hover:text-amber-500">C1</button>
+                            <button type="button" data-cube-cycle="1" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-bgPanel border border-borderBase hover:border-amber-500 hover:text-amber-500">C2</button>
+                            <button type="button" data-cube-cycle="2" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-bgPanel border border-borderBase hover:border-amber-500 hover:text-amber-500">C3</button>
+                            <button type="button" data-cube-cycle="3" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-bgPanel border border-borderBase hover:border-amber-500 hover:text-amber-500">C4</button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Tonnetz -->
-            <div class="bg-bgPanel border border-borderBase rounded-xl shadow-sm flex flex-col min-h-[360px] sm:min-h-[440px] lg:min-h-[580px] lg:h-[74vh]">
-                <div class="p-3 border-b border-borderBase bg-bgHeader rounded-t-xl flex justify-between items-center shrink-0">
-                    <div>
+            <!-- COLUMNA 2: TONNETZ INTERACTIVO (MÁS AMPLIO Y VISIBLE) -->
+            <section id="tonnetzCardPane" data-mobile-tab="tonnetz" class="mobile-tab-section lg:flex lg:col-span-5 xl:col-span-6 app-card flex-col min-h-[420px] lg:min-h-[580px] lg:h-[74vh] overflow-hidden">
+                <div class="px-4 py-3 border-b border-borderBase bg-bgHeader flex flex-wrap justify-between items-center gap-2 shrink-0">
+                    <div class="min-w-0">
                         <span class="font-bold text-sm text-textMain">Tonnetz Interactivo</span>
                         <span class="block text-[10px] text-textMuted">Toca un triángulo (acorde) o nodo (nota)</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-[10px] text-textMuted justify-end">
-                        <label class="inline-flex items-center gap-1 cursor-pointer select-none" title="Mostrar solo los triángulos usados en el recorrido (estilo libro)">
+                        <label class="inline-flex items-center gap-1 cursor-pointer select-none px-2 py-0.5 rounded-full bg-bgPanel border border-borderBase" title="Mostrar solo los triángulos usados en el recorrido (estilo libro)">
                             <input type="checkbox" id="tonnetzFocusToggle" class="accent-cyan-500 cursor-pointer">
                             <span class="font-bold text-accent">Solo Recorrido</span>
                         </label>
-                        <label class="inline-flex items-center gap-1 cursor-pointer select-none" title="Mostrar rastro de transformaciones">
+                        <label class="inline-flex items-center gap-1 cursor-pointer select-none px-2 py-0.5 rounded-full bg-bgPanel border border-borderBase" title="Mostrar rastro de transformaciones">
                             <input type="checkbox" id="tonnetzTrailToggle" checked class="accent-amber-500 cursor-pointer">
                             <span class="font-bold text-amber-500">Rastro</span>
                         </label>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-cyan-400/50 border border-cyan-500"></span>Mayor</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-pink-400/50 border border-pink-500"></span>menor</span>
+                        <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-indigo-500/50 border border-indigo-500"></span>Mayor</span>
+                        <span class="hidden sm:inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block bg-pink-400/50 border border-pink-500"></span>menor</span>
                     </div>
                 </div>
-                <div id="vizPaneTonnetz" class="flex-grow w-full h-full overflow-hidden">
+                <div id="vizPaneTonnetz" class="flex-grow w-full h-full overflow-hidden p-1 relative">
                     <div id="tonnetzVisualization" class="w-full h-full flex items-center justify-center"></div>
+                    <!-- Controles flotantes de Zoom, Reset y Pantalla Completa -->
+                    <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1 bg-bgPanel/90 backdrop-blur-sm p-1 rounded-xl border border-borderBase shadow-md">
+                        <button type="button" id="tonnetzZoomOutBtn" class="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold hover:bg-bgBody text-textMain" title="Alejar">−</button>
+                        <button type="button" id="tonnetzZoomResetBtn" class="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold hover:bg-bgBody text-textMain" title="Restablecer zoom">↺</button>
+                        <button type="button" id="tonnetzZoomInBtn" class="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold hover:bg-bgBody text-textMain" title="Acercar">+</button>
+                        <button type="button" id="tonnetzFullscreenBtn" class="w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold hover:bg-primary hover:text-primaryText text-primary" title="Pantalla completa">⛶</button>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Display Acorde & Operaciones -->
-            <div class="bg-bgPanel border border-borderBase rounded-xl p-4 shadow-sm flex flex-col min-h-[420px] lg:min-h-[580px] lg:h-auto relative">
+            <!-- COLUMNA 3: HERO CARD DEL ACORDE + PIANO + PENTAGRAMA SMuFL + OPERACIONES -->
+            <section data-mobile-tab="home" class="mobile-tab-section mobile-active lg:flex lg:col-span-4 xl:col-span-3 app-card p-3.5 sm:p-4 flex flex-col gap-3 min-h-[420px] lg:min-h-[580px] min-w-0">
 
-                <!-- Sección superior: Acorde y Piano -->
-                <div class="text-center mb-2 p-2.5 rounded-lg bg-gradient-to-br from-bgBody to-bgHeader border border-borderBase flex-shrink-0">
-                    <h2 class="text-2xl font-bold text-accent mb-0"><span id="currentChordName">C Mayor</span></h2>
-                    <p class="text-xs text-textMuted tracking-[0.2em] font-mono mb-2"><span id="currentChordNotes">C E G</span></p>
-
-                    <div class="flex justify-center gap-2 mb-2">
-                        <button id="playChordButton" class="px-3 py-1 rounded-full bg-primary text-primaryText text-xs font-bold shadow transition-transform hover:scale-105" title="Espacio">▶ Acorde</button>
-                        <button id="playArpeggioButton" class="px-3 py-1 rounded-full bg-bgBody border border-borderBase text-textMain text-xs font-bold hover:border-primary transition-colors" title="Tecla: A">🎹 Arpegio</button>
+                <!-- HERO CARD CON DEGRADADO MODERNO -->
+                <div class="hero-chord-card rounded-2xl p-3.5 text-center relative overflow-hidden">
+                    <div class="flex items-center justify-center gap-2 mb-1.5 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/15 backdrop-blur-sm text-white/95">
+                            Ciclo: <strong id="heroCycleBadge">-</strong>
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/15 backdrop-blur-sm text-white/95">
+                            Región: <strong id="heroRegionBadge">-</strong>
+                        </span>
                     </div>
 
-                    <!-- Piano SVG Interactivo -->
-                    <div id="pianoContainer" class="h-14 w-full rounded overflow-hidden border border-borderBase bg-white/50 mb-1.5" title="Toca cualquier tecla para escuchar la nota"></div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-0.5">
+                        <span id="currentChordName">C Mayor</span>
+                    </h2>
+                    <p class="text-xs text-white/85 tracking-[0.22em] font-mono mb-2.5">
+                        <span id="currentChordNotes">C - E - G</span>
+                    </p>
 
-                    <!-- Pentagrama Interactivo en Vivo (SVG) -->
-                    <div id="liveStaffContainer" class="h-24 w-full rounded overflow-hidden border border-borderBase bg-bgPanel" title="Pentagrama en vivo (clic para escuchar)"></div>
+                    <div class="flex justify-center gap-2.5">
+                        <button id="playChordButton" class="px-4 py-1.5 rounded-full bg-white text-indigo-700 text-xs font-extrabold shadow-md hover:scale-105 active:scale-95 transition-all inline-flex items-center gap-1.5" title="Espacio">
+                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            Acorde
+                        </button>
+                        <button id="playArpeggioButton" class="px-4 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-bold active:scale-95 transition-all inline-flex items-center gap-1.5" title="Tecla: A">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+                            Arpegio
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Operaciones Grid -->
-                <div id="operationsBox" class="flex-grow flex flex-col justify-between">
-                    <div class="grid grid-cols-3 gap-2 mb-2">
-                        <button class="op-btn py-2.5 rounded-lg bg-bgBody border border-borderBase text-textMain hover:border-primary hover:text-primary transition-all flex flex-col items-center justify-center relative group" data-op="L">
-                            <strong class="text-lg">L</strong><span class="text-[9px] text-textMuted uppercase text-center leading-tight">Leading<br>Sensible</span>
+                <!-- Piano SVG + Pentagrama SMuFL en Vivo -->
+                <div class="grid grid-cols-1 gap-2 min-w-0">
+                    <div id="pianoContainer" class="h-14 w-full rounded-xl overflow-hidden border border-borderBase bg-white/60 dark:bg-slate-900/50" title="Toca cualquier tecla para escuchar la nota"></div>
+                    <div id="liveStaffContainer" class="h-24 w-full rounded-xl overflow-hidden border border-borderBase bg-bgHeader" title="Pentagrama SMuFL en vivo (clic para escuchar)"></div>
+                </div>
+
+                <!-- Operaciones Neo-Riemannianas -->
+                <div id="operationsBox" class="flex-grow flex flex-col justify-between gap-2">
+                    <div class="grid grid-cols-3 gap-2">
+                        <button class="op-btn py-2 flex flex-col items-center justify-center" data-op="L">
+                            <strong class="text-lg leading-none">L</strong>
+                            <span class="text-[9px] text-textMuted uppercase font-semibold mt-1 leading-tight text-center">Leading<br>Sensible</span>
                         </button>
-                        <button class="op-btn py-2.5 rounded-lg bg-bgBody border border-borderBase text-textMain hover:border-primary hover:text-primary transition-all flex flex-col items-center justify-center relative group" data-op="P">
-                            <strong class="text-lg">P</strong><span class="text-[9px] text-textMuted uppercase text-center leading-tight">Parallel<br>Paralela</span>
+                        <button class="op-btn py-2 flex flex-col items-center justify-center" data-op="P">
+                            <strong class="text-lg leading-none">P</strong>
+                            <span class="text-[9px] text-textMuted uppercase font-semibold mt-1 leading-tight text-center">Parallel<br>Paralela</span>
                         </button>
-                        <button class="op-btn py-2.5 rounded-lg bg-bgBody border border-borderBase text-textMain hover:border-primary hover:text-primary transition-all flex flex-col items-center justify-center relative group" data-op="R">
-                            <strong class="text-lg">R</strong><span class="text-[9px] text-textMuted uppercase text-center leading-tight">Relative<br>Relativa</span>
+                        <button class="op-btn py-2 flex flex-col items-center justify-center" data-op="R">
+                            <strong class="text-lg leading-none">R</strong>
+                            <span class="text-[9px] text-textMuted uppercase font-semibold mt-1 leading-tight text-center">Relative<br>Relativa</span>
                         </button>
-                        <button class="op-btn py-2.5 rounded-lg bg-bgBody border border-borderBase text-textMain hover:border-primary hover:text-primary transition-all flex flex-col items-center justify-center relative group" data-op="N">
-                            <strong class="text-lg">N</strong><span class="text-[9px] text-textMuted uppercase text-center leading-tight">Neighbor<br>Vecina</span>
+                        <button class="op-btn py-2 flex flex-col items-center justify-center" data-op="N">
+                            <strong class="text-lg leading-none">N</strong>
+                            <span class="text-[9px] text-textMuted uppercase font-semibold mt-1 leading-tight text-center">Neighbor<br>Vecina</span>
                         </button>
-                        <button class="op-btn py-2.5 rounded-lg bg-bgBody border border-borderBase text-textMain hover:border-primary hover:text-primary transition-all flex flex-col items-center justify-center relative group" data-op="S">
-                            <strong class="text-lg">S</strong><span class="text-[9px] text-textMuted uppercase text-center leading-tight">Slide<br>Deslizar</span>
+                        <button class="op-btn py-2 flex flex-col items-center justify-center" data-op="S">
+                            <strong class="text-lg leading-none">S</strong>
+                            <span class="text-[9px] text-textMuted uppercase font-semibold mt-1 leading-tight text-center">Slide<br>Deslizar</span>
                         </button>
-                        <button class="op-btn py-2.5 rounded-lg bg-bgBody border border-borderBase text-textMain hover:border-primary hover:text-primary transition-all flex flex-col items-center justify-center relative group" data-op="H">
-                            <strong class="text-lg">H</strong><span class="text-[9px] text-textMuted uppercase text-center leading-tight">Hex Pole<br>Polo</span>
+                        <button class="op-btn py-2 flex flex-col items-center justify-center" data-op="H">
+                            <strong class="text-lg leading-none">H</strong>
+                            <span class="text-[9px] text-textMuted uppercase font-semibold mt-1 leading-tight text-center">Hex Pole<br>Polo</span>
                         </button>
                     </div>
 
-                    <!-- Explicación -->
-                    <div class="bg-bgBody border border-borderBase rounded-lg p-2 min-h-[70px] flex items-center justify-center flex-col shrink-0 mt-1">
+                    <!-- Conducción de voces -->
+                    <div class="bg-bgBody border border-borderBase rounded-xl p-2 min-h-[64px] flex items-center justify-center flex-col shrink-0">
                         <div id="explanationTitleContainer"></div>
                         <div id="operationExplanation" class="text-xs text-center text-textMuted italic w-full">Selecciona una transformación o toca un triángulo en el Tonnetz.</div>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
 
-        <!-- GRID INFERIOR -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+        <!-- GRID INFERIOR DE 2 COLUMNAS EN PANTALLA GRANDE (>= 1024px) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-            <!-- Herramientas & Quiz -->
-            <div class="bg-bgPanel border border-borderBase rounded-xl overflow-hidden shadow-sm min-h-[360px] h-auto flex flex-col">
-                <div class="bg-bgHeader p-3 border-b border-borderBase font-bold text-sm text-textMain flex justify-between items-center shrink-0">
-                    <span>Herramientas de Análisis</span>
-                    <span class="text-xs text-accent">Quiz &amp; Análisis Libre</span>
+            <!-- COLUMNA INFERIOR 1: ESTUDIO Y ANÁLISIS -->
+            <section data-mobile-tab="study" class="mobile-tab-section lg:flex app-card overflow-hidden flex flex-col min-h-[360px] min-w-0">
+                <div class="bg-bgHeader px-4 py-3 border-b border-borderBase flex justify-between items-center shrink-0">
+                    <span class="font-bold text-sm text-textMain flex items-center gap-2">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3L2 8.5L12 14L22 8.5L12 3Z" fill="#f59e0b" fill-opacity="0.28" stroke="#f59e0b" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M6 11V16.5C6 18.2 8.7 19.5 12 19.5C15.3 19.5 18 18.2 18 16.5V11" stroke="#ea580c" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                        Estudio y Análisis
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">Quiz &amp; Obras</span>
                 </div>
+
                 <div class="p-4 flex-grow flex flex-col gap-4 overflow-y-auto custom-scrollbar">
+                    <!-- Análisis Guiado -->
                     <div>
-                        <label class="text-xs font-bold text-textMuted uppercase mb-1 block">Análisis Guiado (Repertorio)</label>
-                        <select id="analysisSelect" class="w-full p-2 text-sm bg-bgBody border border-borderBase rounded text-textMain focus:border-primary outline-none">
+                        <label class="text-[11px] font-bold text-textMuted uppercase tracking-wider mb-1.5 block">Análisis Guiado (Repertorio)</label>
+                        <select id="analysisSelect" class="w-full p-2.5 text-sm bg-bgBody border border-borderBase rounded-xl text-textMain focus:border-primary outline-none">
                             <option value="">📂 Seleccionar Obra...</option>
                             <option value="liszt">Liszt - Consolación IV (con partitura)</option>
                             <option value="schubert">Schubert - D.946 Nº2 (con partitura)</option>
                             <option value="beethoven">Beethoven - Sinfonía Nº9 (II. Scherzo)</option>
-                            <option value="wagner">Wagner - Ciclo Hexatónico (Tarnhelm / Parsifal)</option>
-                            <option value="brahms">Brahms - Relaciones Mediánticas (Concierto Doble)</option>
+                            <option value="wagner">Wagner - Tarnhelm y Parsifal</option>
+                            <option value="brahms">Brahms - Concierto Doble Op. 102</option>
                             <option value="cinema">Música de Cine - Progresión Mágica y Épica</option>
                         </select>
                     </div>
 
-                    <!-- Quiz Section Mejorada -->
-                    <div id="quizContainer" class="hidden bg-bgBody border border-accent/40 p-3 rounded-lg flex-grow flex flex-col justify-between gap-2">
+                    <!-- Quiz Section -->
+                    <div id="quizContainer" class="hidden bg-bgBody border border-amber-500/35 p-3.5 rounded-2xl flex flex-col gap-2.5">
                         <div class="flex flex-wrap justify-between items-center gap-2 border-b border-borderBase pb-2">
-                            <div class="flex items-center gap-2 text-xs">
-                                <span class="font-bold text-accent">🎓 QUIZ</span>
-                                <span class="px-1.5 py-0.5 rounded bg-bgPanel border border-borderBase">Pts: <strong id="quizScoreVal">0</strong></span>
-                                <span class="px-1.5 py-0.5 rounded bg-bgPanel border border-borderBase">🔥 <strong id="quizStreakVal">0</strong></span>
-                                <span class="px-1.5 py-0.5 rounded bg-bgPanel border border-borderBase text-textMuted">Récord: <strong id="quizBestStreakVal">0</strong></span>
+                            <div class="flex items-center gap-1.5 text-xs flex-wrap">
+                                <span class="font-extrabold text-amber-500">QUIZ</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">Pts: <strong id="quizScoreVal">0</strong></span>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold">🔥 <strong id="quizStreakVal">0</strong></span>
+                                <span class="px-2 py-0.5 rounded-full bg-bgPanel border border-borderBase text-textMuted">Récord: <strong id="quizBestStreakVal">0</strong></span>
                             </div>
-                            <button id="stopQuizBtn" class="text-xs underline text-textMuted hover:text-red-500">Salir</button>
+                            <button id="stopQuizBtn" class="text-xs font-semibold text-rose-500 hover:underline">Salir</button>
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
-                            <select id="quizModeSelect" class="p-1.5 text-xs bg-bgPanel border border-borderBase rounded text-textMain">
+                            <select id="quizModeSelect" class="p-2 text-xs font-medium bg-bgPanel border border-borderBase rounded-xl text-textMain">
                                 <option value="theory">📖 Modo Teórico</option>
-                                <option value="ear">🎧 Modo Auditivo Puro</option>
+                                <option value="ear">🎧 Auditivo Puro</option>
                             </select>
-                            <select id="quizDifficultySelect" class="p-1.5 text-xs bg-bgPanel border border-borderBase rounded text-textMain">
+                            <select id="quizDifficultySelect" class="p-2 text-xs font-medium bg-bgPanel border border-borderBase rounded-xl text-textMain">
                                 <option value="basic">⭐ Básico (L, P, R)</option>
-                                <option value="advanced">🔥 Avanzado (L, P, R, N, S, H)</option>
+                                <option value="advanced">🔥 Avanzado (Todas)</option>
                             </select>
                         </div>
 
                         <p id="quizQuestion" class="text-sm font-bold text-center text-textMain my-1">Pregunta...</p>
 
-                        <button id="quizReplayAudioBtn" class="hidden mx-auto px-3 py-1 rounded-full bg-primary text-primaryText text-xs font-bold shadow hover:brightness-110">
+                        <button id="quizReplayAudioBtn" class="hidden mx-auto px-4 py-1.5 rounded-full bg-primary text-primaryText text-xs font-bold shadow active:scale-95">
                             🔊 Repetir Audio
                         </button>
 
-                        <div id="quizOptions" class="grid grid-cols-2 gap-2 my-1"></div>
+                        <div id="quizOptions" class="grid grid-cols-2 gap-2"></div>
                         <div id="quizFeedback" class="h-5 text-center text-xs font-bold text-textMain"></div>
                     </div>
 
-                    <button id="startQuizBtn" class="w-full py-3 text-sm font-bold border border-borderBase rounded-lg hover:bg-bgBody hover:border-primary text-textMain transition-colors flex items-center justify-center gap-2">
-                        <span>🎓</span> Iniciar Entrenamiento Teórico y Auditivo (Quiz)
+                    <button id="startQuizBtn" class="w-full py-3 text-sm font-bold rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:from-amber-500 hover:to-orange-500 hover:text-white active:scale-95 transition-all flex items-center justify-center gap-2">
+                        <span>🎓</span> Iniciar Entrenamiento Teórico y Auditivo
                     </button>
 
-                    <div id="freeAnalysisContainer" class="mt-auto space-y-3">
-                        <!-- Buscador Visual de Ruta Más Corta -->
-                        <div class="p-2.5 rounded-lg bg-bgBody border border-borderBase">
-                            <label class="text-xs font-bold text-textMuted uppercase mb-1 block">🧭 Ruta Más Corta en el Tonnetz</label>
-                            <div class="flex gap-2 items-center">
-                                <select id="routeTargetSelect" class="flex-grow p-1.5 text-xs bg-bgPanel border border-borderBase rounded text-textMain focus:border-primary outline-none"></select>
-                                <button id="findRouteBtn" class="px-3 py-1.5 bg-primary text-primaryText text-xs rounded font-bold hover:brightness-110 shrink-0">Buscar Ruta</button>
+                    <!-- Explorador de Tétradas (Acordes de Séptima — Childs / Douthett) -->
+                    <div class="rounded-xl bg-bgBody border border-borderBase overflow-hidden">
+                        <button type="button" id="toggleSeventhsBtn" class="w-full px-3 py-2.5 text-xs font-bold text-textMain flex justify-between items-center hover:bg-bgHeader transition-colors">
+                            <span class="flex items-center gap-1.5"><span class="text-violet-500">◆</span> Explorador de Tétradas (7ª Parsimoniosas)</span>
+                            <span id="seventhsChevron" class="text-textMuted">▾</span>
+                        </button>
+                        <div id="seventhsPanel" class="hidden p-3 pt-2 border-t border-borderBase space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <select id="seventhRootSelect" class="p-1.5 text-xs bg-bgPanel border border-borderBase rounded-lg text-textMain"></select>
+                                    <select id="seventhTypeSelect" class="p-1.5 text-xs bg-bgPanel border border-borderBase rounded-lg text-textMain">
+                                        <option value="dom7">7 (Dominante)</option>
+                                        <option value="half7">ø7 (Semidism.)</option>
+                                        <option value="min7">m7 (Menor 7)</option>
+                                        <option value="maj7">Maj7 (Mayor 7)</option>
+                                        <option value="dim7">°7 (Dism. 7)</option>
+                                    </select>
+                                </div>
+                                <button type="button" id="playSeventhBtn" class="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold active:scale-95">▶ <span id="seventhCurrentName">C7</span></button>
                             </div>
-                            <div id="routeResultBox" class="hidden mt-2 pt-2 border-t border-borderBase">
+                            <p class="text-[11px] text-textMuted font-mono">Notas: <strong id="seventhCurrentNotes" class="text-textMain">C – E – G – B♭</strong></p>
+                            <div id="seventhNeighborsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Buscador de Ruta + Análisis Libre -->
+                    <div id="freeAnalysisContainer" class="mt-auto space-y-3">
+                        <div class="p-3 rounded-xl bg-bgBody border border-borderBase">
+                            <label class="text-[11px] font-bold text-textMuted uppercase tracking-wider mb-1.5 block">🧭 Ruta Más Corta en el Tonnetz</label>
+                            <div class="flex gap-2 items-center min-w-0">
+                                <select id="routeTargetSelect" class="flex-1 min-w-0 p-2 text-xs font-medium bg-bgPanel border border-borderBase rounded-xl text-textMain focus:border-primary outline-none"></select>
+                                <button id="findRouteBtn" class="px-3.5 py-2 bg-primary text-primaryText text-xs rounded-xl font-bold hover:brightness-110 active:scale-95 shrink-0">Buscar</button>
+                            </div>
+                            <div id="routeResultBox" class="hidden mt-2.5 pt-2.5 border-t border-borderBase">
                                 <div id="routeSummaryText"></div>
                                 <div class="flex gap-2 mt-2">
-                                    <button id="applyRouteBtn" class="flex-1 py-1 bg-accent text-primaryText text-xs font-bold rounded hover:brightness-110">▶ Aplicar y Reproducir</button>
-                                    <button id="clearRouteBtn" class="px-2.5 py-1 text-xs rounded border border-borderBase text-textMuted hover:text-textMain">Limpiar</button>
+                                    <button id="applyRouteBtn" class="flex-1 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:brightness-110 active:scale-95">▶ Aplicar y Reproducir</button>
+                                    <button id="clearRouteBtn" class="px-3 py-1.5 text-xs rounded-xl border border-borderBase text-textMuted hover:text-textMain">Limpiar</button>
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <label class="text-xs font-bold text-textMuted uppercase mb-1 block">Análisis Libre</label>
-                            <div class="flex gap-2">
-                                <textarea id="freeAnalysisInput" rows="1" class="flex-grow p-2 text-sm bg-bgBody border border-borderBase rounded resize-none text-textMain focus:border-primary outline-none" placeholder="Ej: C Am F Fm C..."></textarea>
-                                <button id="freeAnalysisButton" class="px-4 py-1 bg-primary text-primaryText text-xs rounded font-bold transition-colors hover:brightness-110">Analizar</button>
+                            <label class="text-[11px] font-bold text-textMuted uppercase tracking-wider mb-1.5 block">Análisis Libre de Progresiones</label>
+                            <div class="flex gap-2 min-w-0">
+                                <textarea id="freeAnalysisInput" rows="1" class="flex-1 min-w-0 p-2.5 text-sm bg-bgBody border border-borderBase rounded-xl resize-none text-textMain focus:border-primary outline-none" placeholder="Ej: C Am F Fm C..."></textarea>
+                                <button id="freeAnalysisButton" class="px-4 py-2 bg-primary text-primaryText text-xs rounded-xl font-bold hover:brightness-110 active:scale-95 shrink-0">Analizar</button>
                             </div>
-                            <p id="freeAnalysisError" class="text-xs text-red-500 mt-1 h-4"></p>
+                            <p id="freeAnalysisError" class="text-xs text-rose-500 mt-1 h-4"></p>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Historial con Reproducción y Exportación -->
-            <div class="bg-bgPanel border border-borderBase rounded-xl overflow-hidden shadow-sm min-h-[360px] h-auto flex flex-col">
-                <div class="bg-bgHeader p-3 border-b border-borderBase font-bold text-sm text-textMain flex flex-wrap justify-between items-center gap-2 shrink-0">
-                    <span>Historial de Transformaciones</span>
-                    <div class="flex items-center gap-1.5">
-                        <button id="playHistoryBtn" disabled class="px-2 py-1 text-xs rounded bg-primary text-primaryText font-bold hover:brightness-110 disabled:opacity-40 transition-all" title="Reproducir progresión completa">▶ Reproducir</button>
-                        <button id="exportMidiBtn" disabled class="px-2 py-1 text-xs rounded bg-bgBody border border-borderBase text-textMain hover:border-primary disabled:opacity-40 transition-colors" title="Exportar archivo MIDI (.mid)">⬇ MIDI</button>
-                        <button id="exportTextBtn" disabled class="px-2 py-1 text-xs rounded bg-bgBody border border-borderBase text-textMain hover:border-primary disabled:opacity-40 transition-colors" title="Exportar progresión en texto (.txt)">⬇ TXT</button>
-                        <button onclick="document.getElementById('resetButton').click()" class="px-2 py-1 text-xs text-textMuted hover:text-red-500 transition-colors">Borrar</button>
+            <!-- COLUMNA INFERIOR 2: HISTORIAL DE TRANSFORMACIONES -->
+            <section data-mobile-tab="more" class="mobile-tab-section lg:flex app-card overflow-hidden flex flex-col min-h-[360px] min-w-0">
+                <div class="bg-bgHeader px-4 py-3 border-b border-borderBase flex flex-wrap justify-between items-center gap-2 shrink-0">
+                    <span class="font-bold text-sm text-textMain flex items-center gap-2">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" fill="#10b981" fill-opacity="0.22" stroke="#10b981" stroke-width="1.8"/>
+                            <path d="M12 7.5V12L15 14" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Historial de Transformaciones
+                    </span>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button id="playHistoryBtn" disabled class="px-2.5 py-1 text-xs rounded-lg bg-emerald-600 text-white font-bold hover:brightness-110 active:scale-95 disabled:opacity-40 transition-all" title="Reproducir progresión completa">▶ Reproducir</button>
+                        <button id="exportMidiBtn" disabled class="px-2.5 py-1 text-xs rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 font-semibold hover:bg-indigo-500 hover:text-white active:scale-95 disabled:opacity-40 transition-all" title="Exportar archivo MIDI (.mid)">⬇ MIDI</button>
+                        <button id="exportTextBtn" disabled class="px-2.5 py-1 text-xs rounded-lg bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 font-semibold hover:bg-cyan-500 hover:text-white active:scale-95 disabled:opacity-40 transition-all" title="Exportar progresión en texto (.txt)">⬇ TXT</button>
+                        <button onclick="document.getElementById('resetButton').click()" class="px-2 py-1 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors">Borrar</button>
                     </div>
                 </div>
-                <div id="historyLog" class="history-container overflow-y-auto flex-grow bg-bgPanel custom-scrollbar max-h-[360px]">
-                    <div class="h-full flex flex-col items-center justify-center text-textMuted opacity-50 p-6">
+                <div id="historyLog" class="history-container overflow-y-auto flex-grow bg-bgPanel custom-scrollbar max-h-[290px]">
+                    <div class="h-full flex flex-col items-center justify-center text-textMuted opacity-60 p-6">
                         <span class="text-2xl mb-2">📜</span>
                         <p class="text-xs italic">El historial aparecerá aquí</p>
                     </div>
                 </div>
-            </div>
+                <!-- Controles de Tempo (BPM), Loop, Biblioteca Personal y Compartir -->
+                <div class="p-2.5 border-t border-borderBase bg-bgHeader flex flex-col gap-2 shrink-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span id="historyBpmVal" class="font-bold text-primary w-14">90 BPM</span>
+                            <input type="range" id="historyBpmSlider" min="50" max="160" value="90" class="w-24 h-1.5 accent-indigo-600 cursor-pointer" title="Tempo de reproducción">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="inline-flex items-center gap-1 cursor-pointer select-none px-2 py-0.5 rounded-lg bg-bgPanel border border-borderBase text-[11px]">
+                                <input type="checkbox" id="historyLoopToggle" class="accent-emerald-600">
+                                <span>🔁 Loop</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer select-none px-2 py-0.5 rounded-lg bg-bgPanel border border-borderBase text-[11px]">
+                                <input type="checkbox" id="historyArpToggle" class="accent-indigo-600">
+                                <span>🎹 Arp</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="saveProgressionBtn" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-bgPanel border border-borderBase hover:border-primary text-textMain active:scale-95">💾 Guardar</button>
+                        <select id="savedProgressionsSelect" class="flex-1 min-w-[120px] p-1 text-[11px] bg-bgPanel border border-borderBase rounded-lg text-textMain">
+                            <option value="">📂 Mis Progresiones...</option>
+                        </select>
+                        <button type="button" id="deleteProgressionBtn" class="px-2 py-1 text-[11px] rounded-lg border border-borderBase text-rose-500 hover:bg-rose-500/10" title="Eliminar progresión seleccionada">🗑</button>
+                        <button type="button" id="shareProgressionBtn" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-primary/15 text-primary border border-primary/25 hover:bg-primary hover:text-primaryText active:scale-95" title="Copiar enlace compartible">🔗 Compartir</button>
+                    </div>
+                </div>
+            </section>
 
         </div>
 
-        <div class="mt-6 text-center text-xs text-textMuted pb-4">
+        <footer class="mt-6 text-center text-xs text-textMuted pb-2">
             Realizado por: <strong>Juan Miguel Ríos Redondo</strong>
-        </div>
+        </footer>
     </div>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA CON ÍCONOS DUOTONO A COLOR (SOLO MÓVIL Y TABLET < 1024px) -->
+    <nav id="bottomNav" class="bottom-nav lg:hidden" aria-label="Navegación principal">
+        <div class="grid grid-cols-4 max-w-lg mx-auto">
+            <!-- Inicio: Índigo / Violeta -->
+            <button type="button" class="bottom-nav-btn active" data-nav-target="home">
+                <span class="nav-icon-pill">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 18V6.5L19 4.5V16" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="6.5" cy="18" r="2.5" fill="#8b5cf6" fill-opacity="0.35" stroke="#6366f1" stroke-width="2"/>
+                        <circle cx="16.5" cy="16" r="2.5" fill="#a855f7" fill-opacity="0.35" stroke="#8b5cf6" stroke-width="2"/>
+                    </svg>
+                </span>
+                <span>Inicio</span>
+            </button>
+
+            <!-- Tonnetz: Cian + Rosa (estilo ICO) -->
+            <button type="button" class="bottom-nav-btn" data-nav-target="tonnetz">
+                <span class="nav-icon-pill">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <polygon points="12,3 19.5,12 4.5,12" fill="#06b6d4" fill-opacity="0.32" stroke="#06b6d4" stroke-width="1.8" stroke-linejoin="round"/>
+                        <polygon points="4.5,12 19.5,12 12,21" fill="#ec4899" fill-opacity="0.32" stroke="#ec4899" stroke-width="1.8" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="1.8" fill="#38bdf8"/>
+                    </svg>
+                </span>
+                <span>Tonnetz</span>
+            </button>
+
+            <!-- Estudio: Ámbar / Naranja -->
+            <button type="button" class="bottom-nav-btn" data-nav-target="study">
+                <span class="nav-icon-pill">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3.5L2.5 8.5L12 13.5L21.5 8.5L12 3.5Z" fill="#f59e0b" fill-opacity="0.32" stroke="#f59e0b" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M6.5 11V16.5C6.5 18 9 19.5 12 19.5C15 19.5 17.5 18 17.5 16.5V11" stroke="#ea580c" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M21 9.5V15" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span>Estudio</span>
+            </button>
+
+            <!-- Más: Esmeralda / Turquesa -->
+            <button type="button" class="bottom-nav-btn" data-nav-target="more">
+                <span class="nav-icon-pill">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                        <path d="M4 7H20M4 12H20M4 17H20" stroke="#10b981" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="8" cy="7" r="2.2" fill="#34d399" stroke="#059669" stroke-width="1.6"/>
+                        <circle cx="16" cy="12" r="2.2" fill="#2dd4bf" stroke="#0d9488" stroke-width="1.6"/>
+                        <circle cx="11" cy="17" r="2.2" fill="#34d399" stroke="#059669" stroke-width="1.6"/>
+                    </svg>
+                </span>
+                <span>Más</span>
+            </button>
+        </div>
+    </nav>
 
     <!-- MODAL ZOOM DE PARTITURA -->
     <div id="scoreZoomModal" class="modal-overlay">
-        <div class="bg-bgPanel rounded-xl shadow-2xl w-[95%] max-w-5xl max-h-[92vh] p-4 text-textMain border border-borderBase flex flex-col">
+        <div class="app-card w-[95%] max-w-5xl max-h-[92vh] p-4 text-textMain flex flex-col">
             <div class="flex justify-between items-center mb-3 border-b border-borderBase pb-2 gap-2">
-                <h3 id="scoreZoomTitle" class="font-bold text-base text-accent truncate">Partitura</h3>
+                <h3 id="scoreZoomTitle" class="font-bold text-base text-primary truncate">Partitura</h3>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button id="scoreZoomOut" class="px-2.5 py-1 text-xs rounded bg-bgBody border border-borderBase hover:border-primary">− Zoom</button>
-                    <button id="scoreZoomReset" class="px-2.5 py-1 text-xs rounded bg-bgBody border border-borderBase hover:border-primary">100%</button>
-                    <button id="scoreZoomIn" class="px-2.5 py-1 text-xs rounded bg-bgBody border border-borderBase hover:border-primary">+ Zoom</button>
-                    <button id="closeScoreZoomBtn" class="px-2.5 py-1 text-sm font-bold text-red-500 hover:bg-red-500 hover:text-white rounded border border-red-500">✕</button>
+                    <button id="scoreZoomOut" class="px-2.5 py-1 text-xs rounded-lg bg-bgBody border border-borderBase hover:border-primary">− Zoom</button>
+                    <button id="scoreZoomReset" class="px-2.5 py-1 text-xs rounded-lg bg-bgBody border border-borderBase hover:border-primary">100%</button>
+                    <button id="scoreZoomIn" class="px-2.5 py-1 text-xs rounded-lg bg-bgBody border border-borderBase hover:border-primary">+ Zoom</button>
+                    <button id="closeScoreZoomBtn" class="px-2.5 py-1 text-sm font-bold text-rose-500 hover:bg-rose-500 hover:text-white rounded-lg border border-rose-500/40">✕</button>
                 </div>
             </div>
-            <div class="flex-grow overflow-auto bg-white rounded border border-borderBase flex items-center justify-center p-4 custom-scrollbar">
+            <div class="flex-grow overflow-auto bg-white rounded-xl border border-borderBase flex items-center justify-center p-4 custom-scrollbar">
                 <img id="scoreZoomImg" src="" alt="Partitura ampliada" class="max-w-full max-h-[75vh] object-contain">
             </div>
         </div>
@@ -369,9 +553,9 @@
 
     <!-- MODAL AYUDA (Contenido Académico, Bibliografía y Atajos) -->
     <div id="glossaryModal" class="modal-overlay">
-        <div class="modal-content bg-bgPanel rounded-xl shadow-2xl w-[94%] max-w-2xl p-5 sm:p-6 text-textMain border border-borderBase h-[82vh] flex flex-col">
+        <div class="app-card w-[94%] max-w-2xl p-5 sm:p-6 text-textMain h-[82vh] flex flex-col">
             <div class="flex justify-between items-center mb-4 border-b border-borderBase pb-2">
-                <h2 class="text-xl sm:text-2xl font-bold text-accent">Conceptos, Operaciones y Bibliografía</h2>
+                <h2 class="text-lg sm:text-xl font-bold text-primary">Conceptos, Operaciones y Bibliografía</h2>
                 <button id="headerCloseBtn" class="text-textMuted hover:text-textMain text-xl font-bold px-2">&times;</button>
             </div>
 
@@ -385,40 +569,23 @@
             <!-- Pestaña Teoría -->
             <div id="tabConceptos" class="tab-pane active overflow-y-auto pr-2 text-sm space-y-5 flex-grow custom-scrollbar">
                 <div class="prose prose-sm dark:prose-invert max-w-none text-textMain">
-                    <h3 class="text-accent text-lg font-bold mb-2">Teoría Neo-Riemanniana: Navegando el Espacio Cromático</h3>
+                    <h3 class="text-primary text-lg font-bold mb-2">Teoría Neo-Riemanniana: Navegando el Espacio Cromático</h3>
                     <p class="mb-2">
                         La teoría Neo-Riemanniana ofrece una perspectiva transformacional de la armonía, enfocándose no en la función de los acordes dentro de una tonalidad (tónica, dominante), sino en cómo las tríadas se transforman unas en otras a través de una <strong>conducción de voces parsimoniosa</strong>.
                     </p>
-
-                    <h4 class="font-bold text-primary mt-4 mb-1">1. Conducción de Voces Parsimoniosa (Parsimonious Voice Leading)</h4>
+                    <h4 class="font-bold text-primary mt-4 mb-1">1. Conducción de Voces Parsimoniosa</h4>
                     <p class="mb-2">
-                        Es el principio fundamental que rige las operaciones. Implica mover las voces de un acorde la distancia mínima posible (generalmente un semitono o tono) mientras se mantienen notas comunes. Esto permite navegar suavemente entre tonalidades lejanas sin necesidad de cadencias funcionales.
+                        Implica mover las voces de un acorde la distancia mínima posible (generalmente un semitono o tono) mientras se mantienen notas comunes, permitiendo navegar suavemente entre tonalidades lejanas sin cadencias funcionales.
                     </p>
-
                     <h4 class="font-bold text-primary mt-4 mb-1">2. Dualismo Armónico</h4>
                     <p class="mb-2">
-                        A diferencia de la teoría tradicional que ve la tríada menor como una "alteración" de la mayor, el enfoque Neo-Riemanniano (siguiendo a Oettingen y Riemann) trata a las tríadas mayores y menores como objetos simétricos inversos. El Tonnetz refleja esta simetría perfecta mediante triángulos invertidos.
+                        Las tríadas mayores y menores se tratan como objetos simétricos inversos, reflejados en el Tonnetz mediante triángulos invertidos.
                     </p>
-
-                    <h4 class="font-bold text-primary mt-4 mb-1">3. Ciclos Hexatónicos (Operaciones L y P)</h4>
+                    <h4 class="font-bold text-primary mt-4 mb-1">3. Ciclos Hexatónicos (L y P) y Regiones de Weitzmann (R y N)</h4>
                     <p class="mb-2">
-                        Al alternar las operaciones <strong>L</strong> (Leading-tone) y <strong>P</strong> (Parallel), se genera un ciclo cerrado de 6 tríadas (ej: C - Cm - A♭ - A♭m - E - Em - C).
+                        Alternar <strong>L</strong> y <strong>P</strong> genera un ciclo cerrado de 6 tríadas alrededor de una tríada aumentada; alternar <strong>R</strong> y <strong>N</strong> explora las regiones de Weitzmann y relaciones de tercera menor.
                     </p>
-                    <ul class="list-disc pl-5 mb-2 text-textMuted">
-                        <li>Recorre las notas de una escala hexatónica (1–3–1–3 semitonos).</li>
-                        <li>Gira alrededor de una <strong>Tríada Aumentada</strong> invisible (ej. [C–E–A♭]).</li>
-                        <li>Genera una sensación de "flotación" o suspensión tonal, muy usada por Liszt, Wagner, Brahms y en música de cine.</li>
-                    </ul>
-
-                    <h4 class="font-bold text-primary mt-4 mb-1">4. Regiones de Weitzmann (Operaciones R y N)</h4>
-                    <p class="mb-2">
-                        Generadas al alternar <strong>R</strong> (Relative) y <strong>N</strong> (Neighbor). Exploran relaciones de tercera menor y vecindad cromática, expandiendo el concepto de la región de subdominante menor.
-                    </p>
-
-                    <h4 class="font-bold text-primary mt-4 mb-1">5. El Tonnetz (Red de Tonos)</h4>
-                    <p class="mb-2">
-                        Mapa geométrico donde las tríadas son triángulos y los ejes representan intervalos constantes:
-                    </p>
+                    <h4 class="font-bold text-primary mt-4 mb-1">4. El Tonnetz (Red de Tonos)</h4>
                     <ul class="list-disc pl-5 text-textMuted">
                         <li><strong>Horizontal:</strong> Quintas Justas (C – G).</li>
                         <li><strong>Diagonal (/):</strong> Terceras Mayores (C – E).</li>
@@ -428,146 +595,119 @@
             </div>
 
             <!-- Pestaña Operaciones -->
-            <div id="tabOperaciones" class="tab-pane hidden overflow-y-auto pr-2 text-sm space-y-5 flex-grow custom-scrollbar">
+            <div id="tabOperaciones" class="tab-pane hidden overflow-y-auto pr-2 text-sm space-y-4 flex-grow custom-scrollbar">
                 <div class="pb-3 border-b border-borderBase">
-                    <div class="flex items-center gap-2 mb-1">
-                        <strong class="text-lg text-primary">P</strong>
-                        <span class="font-bold text-textMain">Parallel / Paralela</span>
-                    </div>
-                    <p class="text-textMuted mb-1">
-                        Relaciona una tríada mayor con su menor paralela (y viceversa). Ambas comparten la <strong>fundamental</strong> y la <strong>quinta</strong>. La tercera se mueve un semitono.
-                    </p>
-                    <p class="text-xs italic bg-bgBody p-1 rounded inline-block border border-borderBase">
-                        <em>Ejemplo: C Mayor (C–E–G) ↔ C menor (C–E♭–G).</em>
-                    </p>
+                    <strong class="text-primary">P — Parallel / Paralela:</strong>
+                    <p class="text-textMuted mt-0.5">Conserva fundamental y quinta; la tercera se mueve un semitono (<em>C Mayor ↔ C menor</em>).</p>
                 </div>
                 <div class="pb-3 border-b border-borderBase">
-                    <div class="flex items-center gap-2 mb-1">
-                        <strong class="text-lg text-primary">L</strong>
-                        <span class="font-bold text-textMain">Leading-Tone Exchange / Intercambio de Sensible</span>
-                    </div>
-                    <p class="text-textMuted mb-1">
-                        Transforma una tríada mayor moviendo su fundamental un semitono hacia abajo (o en una menor, su quinta un semitono arriba). Se conservan dos notas comunes.
-                    </p>
-                    <p class="text-xs italic bg-bgBody p-1 rounded inline-block border border-borderBase">
-                        <em>Ejemplo: C Mayor (C–E–G) ↔ E menor (B–E–G). Nota C → B.</em>
-                    </p>
+                    <strong class="text-primary">L — Leading-Tone / Sensible:</strong>
+                    <p class="text-textMuted mt-0.5">Mueve la fundamental de la tríada mayor un semitono abajo (<em>C Mayor ↔ E menor</em>).</p>
                 </div>
                 <div class="pb-3 border-b border-borderBase">
-                    <div class="flex items-center gap-2 mb-1">
-                        <strong class="text-lg text-primary">R</strong>
-                        <span class="font-bold text-textMain">Relative / Relativa</span>
-                    </div>
-                    <p class="text-textMuted mb-1">
-                        Relaciona una tríada mayor con su relativa menor clásica. Se conserva la <strong>tercera mayor</strong> común y la voz restante se mueve un tono.
-                    </p>
-                    <p class="text-xs italic bg-bgBody p-1 rounded inline-block border border-borderBase">
-                        <em>Ejemplo: C Mayor (C–E–G) ↔ A menor (C–E–A). Nota G → A.</em>
-                    </p>
+                    <strong class="text-primary">R — Relative / Relativa:</strong>
+                    <p class="text-textMuted mt-0.5">Relaciona una tríada mayor con su relativa menor conservando la tercera mayor (<em>C Mayor ↔ A menor</em>).</p>
                 </div>
                 <div class="pb-3 border-b border-borderBase">
-                    <div class="flex items-center gap-2 mb-1">
-                        <strong class="text-lg text-primary">N</strong>
-                        <span class="font-bold text-textMain">Neighbor / Vecina</span>
-                    </div>
-                    <p class="text-textMuted mb-1">
-                        Relaciona una tríada con su "vecina" en el Tonnetz. Desde una tríada mayor conduce a su subdominante menor (equivalente a <strong>R–L–P</strong>).
-                    </p>
+                    <strong class="text-primary">N — Neighbor / Vecina:</strong>
+                    <p class="text-textMuted mt-0.5">Conduce a la subdominante menor desde una tríada mayor (equivalente a <strong>R–L–P</strong>).</p>
                 </div>
                 <div class="pb-3 border-b border-borderBase">
-                    <div class="flex items-center gap-2 mb-1">
-                        <strong class="text-lg text-primary">S</strong>
-                        <span class="font-bold text-textMain">Slide / Deslizamiento</span>
-                    </div>
-                    <p class="text-textMuted mb-1">
-                        Dos tríadas que comparten únicamente la <strong>tercera</strong>, invirtiendo su modo. Fundamental y quinta se deslizan un semitono en paralelo (<strong>L–P–R</strong> o <strong>R–N–R</strong>).
-                    </p>
-                    <p class="text-xs italic bg-bgBody p-1 rounded inline-block border border-borderBase">
-                        <em>Ejemplo: C Mayor (C–E–G) ↔ C♯ menor (C♯–E–G♯).</em>
-                    </p>
+                    <strong class="text-primary">S — Slide / Deslizamiento:</strong>
+                    <p class="text-textMuted mt-0.5">Comparte únicamente la tercera; fundamental y quinta se deslizan un semitono (<em>C Mayor ↔ C♯ menor</em>).</p>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <strong class="text-lg text-primary">H</strong>
-                        <span class="font-bold text-textMain">Hexatonic Pole / Polo Hexatónico</span>
-                    </div>
-                    <p class="text-textMuted mb-1">
-                        Conecta una tríada con su complemento hexatónico opuesto. No comparten ninguna nota; todas las voces se mueven un semitono (<strong>L–P–L</strong> o <strong>P–L–P</strong>).
-                    </p>
-                    <p class="text-xs italic bg-bgBody p-1 rounded inline-block border border-borderBase">
-                        <em>Ejemplo: C Mayor (C–E–G) ↔ A♭ menor (C♭–E♭–A♭).</em>
-                    </p>
+                    <strong class="text-primary">H — Hexatonic Pole / Polo Hexatónico:</strong>
+                    <p class="text-textMuted mt-0.5">Complemento hexatónico opuesto sin notas comunes; todas las voces se mueven un semitono (<em>C Mayor ↔ A♭ menor</em>).</p>
                 </div>
             </div>
 
             <!-- Pestaña Atajos -->
             <div id="tabAtajos" class="tab-pane hidden overflow-y-auto pr-2 text-sm space-y-4 flex-grow custom-scrollbar">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="bg-bgBody p-3 rounded border border-borderBase">
-                        <strong class="block text-accent mb-2">Operaciones</strong>
+                    <div class="bg-bgBody p-3 rounded-xl border border-borderBase">
+                        <strong class="block text-primary mb-2">Operaciones</strong>
                         <ul class="space-y-1 text-textMuted">
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">L</kbd> : Leittonwechsel</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">P</kbd> : Parallel</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">R</kbd> : Relative</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">N</kbd> : Neighbor</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">S</kbd> : Slide</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">H</kbd> : Hexatonic Pole</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">E</kbd> : Toggle ♯/♭</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">L</kbd> : Sensible</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">P</kbd> : Paralela</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">R</kbd> : Relativa</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">N</kbd> : Vecina</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">S</kbd> : Slide</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">H</kbd> : Polo Hexatónico</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">E</kbd> : Enarmonía ♯/♭</li>
                         </ul>
                     </div>
-                    <div class="bg-bgBody p-3 rounded border border-borderBase">
-                        <strong class="block text-accent mb-2">Navegación y Audio</strong>
+                    <div class="bg-bgBody p-3 rounded-xl border border-borderBase">
+                        <strong class="block text-primary mb-2">Navegación y Audio</strong>
                         <ul class="space-y-1 text-textMuted">
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">V</kbd> : Cambiar Vista L/P - R/N</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">D</kbd> : Tema Oscuro/Claro</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">Espacio</kbd> : Reproducir Acorde</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">A</kbd> : Arpegio</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">M</kbd> : Silenciar/Mute</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">←</kbd> / <kbd class="bg-white dark:bg-slate-700 px-1 rounded border">→</kbd> : Pasos de Análisis</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">Esc</kbd> : Cerrar Modal / Salir Análisis</li>
-                            <li><kbd class="bg-white dark:bg-slate-700 px-1 rounded border">Backspace</kbd> : Resetear App</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">V</kbd> : Vista L/P ↔ R/N</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">D</kbd> : Tema Oscuro/Claro</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">Espacio</kbd> : Reproducir Acorde</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">A</kbd> : Arpegio</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">M</kbd> : Silenciar</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">←</kbd> / <kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">→</kbd> : Análisis</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">Esc</kbd> : Cerrar / Salir</li>
+                            <li><kbd class="bg-white dark:bg-slate-700 px-1.5 rounded border">Backspace</kbd> : Reset</li>
                         </ul>
                     </div>
                 </div>
             </div>
 
             <!-- Pestaña Bibliografía -->
-            <div id="tabBibliografia" class="tab-pane hidden overflow-y-auto pr-2 text-sm space-y-3 flex-grow custom-scrollbar">
-                <p class="text-xs text-textMuted">Referencias fundamentales de teoría transformacional y Neo-Riemanniana utilizadas en esta aplicación:</p>
-                <ul class="space-y-3 text-textMain text-xs sm:text-sm">
-                    <li class="p-2.5 rounded bg-bgBody border border-borderBase">
+            <div id="tabBibliografia" class="tab-pane hidden overflow-y-auto pr-2 text-sm space-y-2.5 flex-grow custom-scrollbar">
+                <ul class="space-y-2.5 text-textMain text-xs sm:text-sm">
+                    <li class="p-2.5 rounded-xl bg-bgBody border border-borderBase">
                         <strong>Calabrese, A. (2025).</strong> <em>Armonía de los Siglos XIX al XXI: Claves para navegar el espacio cromático</em>. Ombú Ediciones Musicales.
                     </li>
-                    <li class="p-2.5 rounded bg-bgBody border border-borderBase">
-                        <strong>Cohn, R. (2012).</strong> <em>Audacious Euphony: Chromatic Harmony and the Triad's Second Nature</em>. Oxford University Press.
+                    <li class="p-2.5 rounded-xl bg-bgBody border border-borderBase">
+                        <strong>Cohn, R. (2012).</strong> <em>Audacious Euphony: Chromaticism and the Triad's Second Nature</em>. Oxford University Press.
                     </li>
-                    <li class="p-2.5 rounded bg-bgBody border border-borderBase">
+                    <li class="p-2.5 rounded-xl bg-bgBody border border-borderBase">
                         <strong>Cohn, R. (1996).</strong> "Maximally Smooth Cycles, Hexatonic Systems, and the Analysis of Late-Romantic Triadic Progressions." <em>Music Analysis</em>, 15(1), 9–40.
                     </li>
-                    <li class="p-2.5 rounded bg-bgBody border border-borderBase">
+                    <li class="p-2.5 rounded-xl bg-bgBody border border-borderBase">
                         <strong>Lewin, D. (1987).</strong> <em>Generalized Musical Intervals and Transformations</em>. Yale University Press.
                     </li>
-                    <li class="p-2.5 rounded bg-bgBody border border-borderBase">
+                    <li class="p-2.5 rounded-xl bg-bgBody border border-borderBase">
                         <strong>Hyer, B. (1995).</strong> "Reimag(in)ing Riemann." <em>Journal of Music Theory</em>, 39(1), 101–138.
                     </li>
-                    <li class="p-2.5 rounded bg-bgBody border border-borderBase">
-                        <strong>Douthett, J., &amp; Steinbach, P. (1998).</strong> "Parsimonious Graphs: A Study in Parsimony, Contextual Transformations, and Modes of Limited Transposition." <em>Journal of Music Theory</em>, 42(2), 241–263.
+                    <li class="p-2.5 rounded-xl bg-bgBody border border-borderBase">
+                        <strong>Douthett, J., &amp; Steinbach, P. (1998).</strong> "Parsimonious Graphs." <em>Journal of Music Theory</em>, 42(2), 241–263.
                     </li>
-                    <li class="p-2.5 rounded bg-bgBody border border-borderBase">
+                    <li class="p-2.5 rounded-xl bg-bgBody border border-borderBase">
                         <strong>Lehman, F. (2018).</strong> <em>Hollywood Harmony: Musical Wonder and the Sound of Cinema</em>. Oxford University Press.
                     </li>
                 </ul>
             </div>
 
-            <button id="closeGlossaryButton" class="w-full mt-4 py-2 bg-primary text-primaryText rounded font-bold transition-colors hover:brightness-110">Cerrar (Close)</button>
+            <button id="closeGlossaryButton" class="w-full mt-4 py-2.5 bg-primary text-primaryText rounded-xl font-bold hover:brightness-110 active:scale-95 transition-all">Cerrar</button>
         </div>
     </div>
 
+    <!-- BANNER MINIMALISTA DE INSTALACIÓN PWA (ANDROID / IPHONE) -->
+    <div id="pwaInstallBanner" class="hidden fixed bottom-20 lg:bottom-4 right-3 left-3 sm:left-auto sm:w-80 z-[80] app-card p-3 shadow-xl border-primary/30 backdrop-blur-md">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <img src="icons/icon-192.png" alt="App" class="w-8 h-8 rounded-lg shrink-0">
+                <span class="text-xs font-bold text-textMain truncate">Instalar aplicación</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="pwaInstallYesBtn" class="px-3 py-1.5 rounded-lg bg-primary text-primaryText text-xs font-bold active:scale-95">Instalar</button>
+                <button type="button" id="pwaInstallNoBtn" class="px-2.5 py-1.5 rounded-lg bg-bgBody border border-borderBase text-textMuted text-xs font-semibold active:scale-95">No</button>
+            </div>
+        </div>
+        <p id="pwaIosHint" class="hidden mt-2 pt-2 border-t border-borderBase text-[11px] text-textMuted">
+            En iPhone/iPad: toca <strong>Compartir (⎋)</strong> y luego <strong>"Añadir a pantalla de inicio"</strong>.
+        </p>
+    </div>
+
     <!-- Scripts Modulares (orden de dependencias) -->
+    <script src="js/pwa-install.js"></script>
     <script src="js/theory.js"></script>
     <script src="js/audio.js"></script>
     <script src="js/staff.js"></script>
     <script src="js/midi-input.js"></script>
+    <script src="js/sevenths.js"></script>
     <script src="js/visualizations.js"></script>
     <script src="js/analysis.js"></script>
     <script src="js/app.js"></script>

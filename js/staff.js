@@ -185,7 +185,7 @@ function renderLiveStaff(containerId, toMidi, fromMidi = null, toLabel = '', fro
     const currCoords = drawChord(toMidi, xCurr, true, toLabel);
 
     if (hasPrev && prevCoords) {
-        const voiceColors = ['#ef4444', '#22c55e', '#3b82f6'];
+        const voiceColors = ['#ef4444', '#22c55e', '#3b82f6', '#a855f7'];
         for (let i = 0; i < prevCoords.length; i++) {
             const p = prevCoords[i];
             const c = currCoords[i];

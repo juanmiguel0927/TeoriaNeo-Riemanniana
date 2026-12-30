@@ -22,3 +22,6 @@ dist/
 build/
 *.apk
 *.aab
+
+# Partituras PDF locales de referencia
+*.pdf

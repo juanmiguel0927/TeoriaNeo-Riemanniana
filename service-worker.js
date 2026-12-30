@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neo-riemanniano-v3';
+const CACHE_NAME = 'neo-riemanniano-v4';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -17,10 +17,12 @@ const ASSETS_TO_CACHE = [
     './vendor/fonts/Bravura.woff2',
     './js/tailwind-config.js',
     './js/intro.js',
+    './js/pwa-install.js',
     './js/theory.js',
     './js/audio.js',
     './js/staff.js',
     './js/midi-input.js',
+    './js/sevenths.js',
     './js/visualizations.js',
     './js/analysis.js',
     './js/app.js'

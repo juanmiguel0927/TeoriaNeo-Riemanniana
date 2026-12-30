@@ -13,70 +13,91 @@
     user-select: none;
 }
 
-/* --- VARIABLES DE TEMA --- */
+/* --- VARIABLES DE TEMA (PALETA ARMÓNICA APP NATIVA) --- */
 :root {
     /* TEMA CLARO */
-    --bg-body: #f3f4f6;
+    --bg-body: #eef2f7;
     --bg-panel: #ffffff;
-    --bg-header: #f9fafb;
-    --text-main: #1f2937;
-    --text-muted: #6b7280;
-    --border-base: #e5e7eb;
-    --primary: #3b82f6; /* Blue 500 */
+    --bg-header: #f8fafc;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-base: #e2e8f0;
+    --primary: #4f46e5;       /* Indigo 600 */
     --primary-text: #ffffff;
-    --accent: #2563eb;
+    --accent: #0891b2;        /* Cyan 600 */
+
+    /* Colores semánticos */
+    --semantic-success-bg: #dcfce7;
+    --semantic-success-text: #15803d;
+    --semantic-danger-bg: #ffe4e6;
+    --semantic-danger-text: #be123c;
+    --semantic-warn-bg: #fef3c7;
+    --semantic-warn-text: #b45309;
 
     /* Visualización */
     --viz-stroke: #cbd5e1;
     --viz-fill: #f8fafc;
-    --viz-active: #3b82f6;
+    --viz-active: #4f46e5;
     --viz-active-text: #ffffff;
-    --viz-ghost: #dbeafe;
+    --viz-ghost: #e0e7ff;
 
     /* Triángulos Tonnetz */
-    --tri-major: rgba(59, 130, 246, 0.08);
+    --tri-major: rgba(79, 70, 229, 0.08);
     --tri-minor: rgba(236, 72, 153, 0.08);
-    --tri-major-hover: rgba(59, 130, 246, 0.25);
-    --tri-minor-hover: rgba(236, 72, 153, 0.25);
-    --tri-major-active: rgba(59, 130, 246, 0.42);
+    --tri-major-hover: rgba(79, 70, 229, 0.24);
+    --tri-minor-hover: rgba(236, 72, 153, 0.24);
+    --tri-major-active: rgba(79, 70, 229, 0.42);
     --tri-minor-active: rgba(236, 72, 153, 0.42);
     --tri-ghost: rgba(148, 163, 184, 0.24);
 
     /* Piano */
     --piano-white: #ffffff;
-    --piano-black: #1f2937;
-    --piano-active: #3b82f6;
+    --piano-black: #1e293b;
+    --piano-active: #4f46e5;
 
     /* Voces */
     --voice-common-bg: #dcfce7;
     --voice-common-text: #15803d;
 
     /* Hover */
-    --hover-bg: #eff6ff;
+    --hover-bg: #eef2ff;
+
+    /* Bottom Nav */
+    --nav-bg: rgba(255, 255, 255, 0.86);
+    --nav-pill: rgba(79, 70, 229, 0.12);
+    --card-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 html.dark {
-    /* TEMA OSCURO (NEÓN) */
-    --bg-body: #0f172a; /* Slate 900 */
-    --bg-panel: #1e293b; /* Slate 800 */
-    --bg-header: #334155; /* Slate 700 */
-    --text-main: #f1f5f9; /* Slate 100 */
-    --text-muted: #94a3b8; /* Slate 400 */
-    --border-base: #475569; /* Slate 600 */
-    --primary: #06b6d4; /* Cyan 500 */
-    --primary-text: #0f172a;
-    --accent: #22d3ee; /* Cyan 400 */
+    /* TEMA OSCURO (NEÓN INDIGO-CIAN) */
+    --bg-body: #090e1a;
+    --bg-panel: #131c31;
+    --bg-header: #1a2642;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-base: #263554;
+    --primary: #22d3ee;       /* Cyan 400 */
+    --primary-text: #090e1a;
+    --accent: #38bdf8;        /* Sky 400 */
+
+    /* Colores semánticos */
+    --semantic-success-bg: rgba(16, 185, 129, 0.18);
+    --semantic-success-text: #34d399;
+    --semantic-danger-bg: rgba(244, 63, 94, 0.18);
+    --semantic-danger-text: #fb7185;
+    --semantic-warn-bg: rgba(245, 158, 11, 0.18);
+    --semantic-warn-text: #fbbf24;
 
     /* Visualización */
-    --viz-stroke: #475569;
-    --viz-fill: #334155;
+    --viz-stroke: #334155;
+    --viz-fill: #1e293b;
     --viz-active: #22d3ee;
-    --viz-active-text: #0f172a;
+    --viz-active-text: #090e1a;
     --viz-ghost: #1e3a8a;
 
     /* Triángulos Tonnetz (estilo ICO neón) */
-    --tri-major: rgba(34, 211, 238, 0.08);
-    --tri-minor: rgba(244, 114, 182, 0.08);
+    --tri-major: rgba(34, 211, 238, 0.09);
+    --tri-minor: rgba(244, 114, 182, 0.09);
     --tri-major-hover: rgba(34, 211, 238, 0.28);
     --tri-minor-hover: rgba(244, 114, 182, 0.28);
     --tri-major-active: rgba(34, 211, 238, 0.45);
@@ -86,26 +107,201 @@ html.dark {
     /* Piano */
     --piano-white: #e2e8f0;
     --piano-black: #020617;
-    --piano-active: #f472b6; /* Pink Neon */
+    --piano-active: #f472b6;
 
     /* Voces */
-    --voice-common-bg: #064e3b;
+    --voice-common-bg: rgba(16, 185, 129, 0.2);
     --voice-common-text: #34d399;
 
     /* Hover */
-    --hover-bg: #1e3a8a;
+    --hover-bg: rgba(56, 189, 248, 0.12);
+
+    /* Bottom Nav */
+    --nav-bg: rgba(15, 23, 42, 0.88);
+    --nav-pill: rgba(34, 211, 238, 0.16);
+    --card-shadow: 0 8px 28px -6px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-/* Transiciones suaves */
-body, .panel, button, input, select, textarea {
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+/* Base sin desbordes horizontales */
+html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body, .app-card, button, input, select, textarea {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+}
+
+/* Tarjeta moderna nativa */
+.app-card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-base);
+    border-radius: 1rem; /* rounded-2xl */
+    box-shadow: var(--card-shadow);
+    min-width: 0;
+}
+
+/* Hero Card del Acorde Actual */
+.hero-chord-card {
+    background: linear-gradient(135deg, #4f46e5 0%, #2563eb 52%, #0891b2 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 30px -8px rgba(79, 70, 229, 0.42);
+}
+
+html.dark .hero-chord-card {
+    background: linear-gradient(135deg, #1e1b4b 0%, #172554 50%, #083344 100%);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    box-shadow: 0 12px 32px -8px rgba(6, 182, 212, 0.25);
+}
+
+/* Botones de operación táctiles con acentos de color */
+.op-btn {
+    border-radius: 0.9rem;
+    background: var(--bg-header);
+    border: 1px solid var(--border-base);
+    color: var(--text-main);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+.op-btn[data-op="L"] strong { color: #3b82f6; }
+.op-btn[data-op="P"] strong { color: #8b5cf6; }
+.op-btn[data-op="R"] strong { color: #10b981; }
+.op-btn[data-op="N"] strong { color: #f59e0b; }
+.op-btn[data-op="S"] strong { color: #ec4899; }
+.op-btn[data-op="H"] strong { color: #06b6d4; }
+
+.op-btn[data-op="L"]:hover { border-color: #3b82f6; background: rgba(59, 130, 246, 0.1); }
+.op-btn[data-op="P"]:hover { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.1); }
+.op-btn[data-op="R"]:hover { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+.op-btn[data-op="N"]:hover { border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+.op-btn[data-op="S"]:hover { border-color: #ec4899; background: rgba(236, 72, 153, 0.1); }
+.op-btn[data-op="H"]:hover { border-color: #06b6d4; background: rgba(6, 182, 212, 0.1); }
+
+.op-btn:active {
+    transform: scale(0.95);
+}
+
+/* Navegación Inferior Fija (Móvil y Tablet < 1024px) */
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: var(--nav-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border-base);
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html.dark .bottom-nav {
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.bottom-nav-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 4px 10px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    transition: color 0.2s ease, transform 0.15s ease;
+}
+
+.bottom-nav-btn:active {
+    transform: scale(0.93);
+}
+
+.bottom-nav-btn .nav-icon-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 30px;
+    border-radius: 999px;
+    transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.bottom-nav-btn svg {
+    opacity: 0.72;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.bottom-nav-btn.active svg {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+/* Colores individuales vibrantes por pestaña */
+.bottom-nav-btn[data-nav-target="home"].active { color: #6366f1; }
+.bottom-nav-btn[data-nav-target="home"].active .nav-icon-pill { background: rgba(99, 102, 241, 0.16); box-shadow: 0 2px 10px rgba(99, 102, 241, 0.22); }
+.bottom-nav-btn[data-nav-target="home"].active::before { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+
+.bottom-nav-btn[data-nav-target="tonnetz"].active { color: #06b6d4; }
+.bottom-nav-btn[data-nav-target="tonnetz"].active .nav-icon-pill { background: rgba(6, 182, 212, 0.16); box-shadow: 0 2px 10px rgba(6, 182, 212, 0.22); }
+.bottom-nav-btn[data-nav-target="tonnetz"].active::before { background: linear-gradient(90deg, #06b6d4, #ec4899); }
+
+.bottom-nav-btn[data-nav-target="study"].active { color: #f59e0b; }
+.bottom-nav-btn[data-nav-target="study"].active .nav-icon-pill { background: rgba(245, 158, 11, 0.16); box-shadow: 0 2px 10px rgba(245, 158, 11, 0.22); }
+.bottom-nav-btn[data-nav-target="study"].active::before { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+
+.bottom-nav-btn[data-nav-target="more"].active { color: #10b981; }
+.bottom-nav-btn[data-nav-target="more"].active .nav-icon-pill { background: rgba(16, 185, 129, 0.16); box-shadow: 0 2px 10px rgba(16, 185, 129, 0.22); }
+.bottom-nav-btn[data-nav-target="more"].active::before { background: linear-gradient(90deg, #10b981, #0d9488); }
+
+.bottom-nav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 3.5px;
+    border-radius: 0 0 999px 999px;
+}
+
+/* Control de secciones por pestaña en móvil (< 1024px) */
+@media (max-width: 1023px) {
+    .mobile-tab-section {
+        display: none !important;
+    }
+    .mobile-tab-section.mobile-active {
+        display: flex !important;
+        flex-direction: column;
+    }
+    .mobile-tab-section.mobile-active.mobile-subpane-hidden,
+    .mobile-subpane-hidden {
+        display: none !important;
+    }
+}
+
+/* Segmented Control (Tonnetz | Círculo en móvil) */
+.segmented-btn {
+    flex: 1;
+    padding: 7px 12px;
+    border-radius: 0.7rem;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+}
+.segmented-btn.active {
+    background: var(--primary);
+    color: var(--primary-text);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
 }
 
 /* SVG Styles dinámicos */
 .node-base { fill: var(--viz-fill); stroke: var(--viz-stroke); transition: all 0.25s; cursor: pointer; }
 .circle-node-group { cursor: pointer; }
 .circle-node-group:hover .node-base { stroke: var(--accent); stroke-width: 2px; filter: drop-shadow(0 0 4px var(--accent)); }
-.node-text { fill: var(--text-muted); pointer-events: none; user-select: none; font-size: 10px; }
+.node-text { fill: var(--text-muted); pointer-events: none; user-select: none; font-size: 11px; font-weight: 700; }
 .node-active { fill: var(--viz-active) !important; stroke: var(--accent) !important; }
 .node-active-text { fill: var(--viz-active-text) !important; font-weight: bold; }
 .node-ghost { fill: var(--viz-ghost) !important; opacity: 0.65; }
@@ -117,7 +313,8 @@ body, .panel, button, input, select, textarea {
 /* Triángulos del Tonnetz */
 .tonnetz-triangle {
     cursor: pointer;
-    stroke: transparent;
+    stroke: rgba(148, 163, 184, 0.2);
+    stroke-width: 0.8px;
     transition: fill 0.2s ease, stroke 0.2s ease;
 }
 .tonnetz-triangle.major { fill: var(--tri-major); }
@@ -128,10 +325,10 @@ body, .panel, button, input, select, textarea {
 .tonnetz-triangle.major.tri-active { fill: var(--tri-major-active) !important; stroke: var(--accent); stroke-width: 2px; }
 .tonnetz-triangle.minor.tri-active { fill: var(--tri-minor-active) !important; stroke: #f472b6; stroke-width: 2px; }
 .tonnetz-tri-label {
-    font-size: 8px;
+    font-size: 9.5px;
     font-weight: 700;
     fill: var(--text-main);
-    opacity: 0.72;
+    opacity: 0.82;
     pointer-events: none;
     user-select: none;
     text-anchor: middle;
@@ -150,9 +347,7 @@ body, .panel, button, input, select, textarea {
     stroke-width: 1.8px;
     stroke-dasharray: 4 2;
 }
-.tonnetz-trail-layer, .tonnetz-route-layer {
-    pointer-events: none;
-}
+.tonnetz-trail-layer, .tonnetz-route-layer { pointer-events: none; }
 .tonnetz-trail-line {
     stroke: #f59e0b;
     stroke-width: 2.5px;
@@ -167,66 +362,44 @@ body, .panel, button, input, select, textarea {
     stroke-linecap: round;
     filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.8));
 }
-.tonnetz-trail-dot {
-    fill: #f59e0b;
-    stroke: #0f172a;
-    stroke-width: 1.2px;
-}
-.tonnetz-route-dot {
-    fill: #06b6d4;
-    stroke: #0f172a;
-    stroke-width: 1.2px;
-}
-.tonnetz-trail-num {
-    fill: #0f172a;
-    font-size: 8px;
-    font-weight: 800;
-    user-select: none;
-}
-.tonnetz-op-badge-bg {
-    fill: var(--bg-panel);
-    stroke: #f59e0b;
-    stroke-width: 1px;
-}
-.tonnetz-op-badge-text {
-    fill: var(--text-main);
-    font-size: 8px;
-    font-weight: 800;
-    user-select: none;
-}
+.tonnetz-trail-dot { fill: #f59e0b; stroke: #0f172a; stroke-width: 1.2px; }
+.tonnetz-route-dot { fill: #06b6d4; stroke: #0f172a; stroke-width: 1.2px; }
+.tonnetz-trail-num { fill: #0f172a; font-size: 8px; font-weight: 800; user-select: none; }
+.tonnetz-op-badge-bg { fill: var(--bg-panel); stroke: #f59e0b; stroke-width: 1px; }
+.tonnetz-op-badge-text { fill: var(--text-main); font-size: 8px; font-weight: 800; user-select: none; }
 
 /* Pentagrama Interactivo SVG (SMuFL Bravura) */
 .staff-line { stroke: var(--text-muted); stroke-width: 1px; opacity: 0.65; }
 .staff-ledger { stroke: var(--text-muted); stroke-width: 1.1px; opacity: 0.85; }
 .staff-clef { fill: var(--text-main); opacity: 0.9; }
-.staff-note-active { fill: var(--accent); }
+.staff-note-active { fill: var(--primary); }
 .staff-note-prev { fill: var(--text-muted); opacity: 0.5; }
 .staff-acc { fill: var(--text-muted); opacity: 0.7; }
-.staff-acc-active { fill: var(--accent); }
+.staff-acc-active { fill: var(--primary); }
 .staff-label { fill: var(--text-muted); font-size: 10px; font-weight: 600; }
-.staff-label-active { fill: var(--accent); font-size: 10px; font-weight: 800; }
+.staff-label-active { fill: var(--primary); font-size: 10px; font-weight: 800; }
 
 /* Partitura Editorial Completa (Grand Staff SMuFL) */
 .score-sheet-svg { min-width: 560px; max-height: 280px; }
 .score-paper { fill: #fffdf9; stroke: #e5e7eb; stroke-width: 1px; }
 .score-ink { fill: #111827; }
-.score-note-active { fill: #2563eb; }
+.score-note-active { fill: #4f46e5; }
 .score-staff-line { stroke: #374151; stroke-width: 0.95px; }
 .score-barline { stroke: #1f2937; stroke-width: 1.1px; }
 .score-barline-final { stroke: #111827; stroke-width: 3.2px; }
 .score-brace { fill: none; stroke: #111827; stroke-width: 2.4px; stroke-linecap: round; }
 .score-ledger { stroke: #1f2937; stroke-width: 1.1px; }
 .score-measure-bg { fill: transparent; cursor: pointer; transition: fill 0.2s; }
-.score-measure-bg:hover { fill: rgba(59, 130, 246, 0.08); }
-.score-measure-bg.active { fill: rgba(59, 130, 246, 0.14); stroke: rgba(59, 130, 246, 0.45); stroke-width: 1px; }
+.score-measure-bg:hover { fill: rgba(79, 70, 229, 0.08); }
+.score-measure-bg.active { fill: rgba(79, 70, 229, 0.14); stroke: rgba(79, 70, 229, 0.45); stroke-width: 1px; }
 .score-op-arc { fill: none; stroke: #94a3b8; stroke-width: 1.3px; }
-.score-op-arc.active { stroke: #2563eb; stroke-width: 2px; }
+.score-op-arc.active { stroke: #4f46e5; stroke-width: 2px; }
 .score-op-pill { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1px; }
-.score-op-pill.active { fill: #2563eb; stroke: #1d4ed8; }
+.score-op-pill.active { fill: #4f46e5; stroke: #4338ca; }
 .score-op-text { fill: #334155; font-size: 9.5px; font-weight: 800; }
 .score-op-text.active { fill: #ffffff; }
 .score-chord-label { fill: #374151; font-size: 11px; font-weight: 700; }
-.score-chord-label.active { fill: #2563eb; font-size: 12px; font-weight: 800; }
+.score-chord-label.active { fill: #4f46e5; font-size: 12px; font-weight: 800; }
 
 /* Piano */
 .piano-key { stroke: var(--text-main); stroke-width: 1px; transition: fill 0.1s; cursor: pointer; touch-action: manipulation; }
@@ -238,38 +411,35 @@ body, .panel, button, input, select, textarea {
 /* Voces */
 .voice-row { cursor: pointer; transition: background 0.2s; border-bottom: 1px solid var(--border-base); }
 .voice-row:hover { background-color: var(--hover-bg); }
-.common-tone { background-color: var(--voice-common-bg); color: var(--voice-common-text); font-weight: bold; padding: 0 4px; border-radius: 4px; }
+.common-tone { background-color: var(--voice-common-bg); color: var(--voice-common-text); font-weight: bold; padding: 0 5px; border-radius: 6px; }
 
 /* Botón Quiz */
-.quiz-btn { border: 1px solid var(--border-base); background: var(--bg-panel); color: var(--text-main); }
+.quiz-btn { border: 1px solid var(--border-base); background: var(--bg-panel); color: var(--text-main); border-radius: 0.75rem; }
 .quiz-btn:hover { border-color: var(--primary); }
-.quiz-btn.correct { background: var(--voice-common-bg); color: var(--voice-common-text); border-color: var(--voice-common-text); }
-.quiz-btn.wrong { background: rgba(239, 68, 68, 0.2); color: #ef4444; border-color: #ef4444; }
+.quiz-btn.correct { background: var(--semantic-success-bg); color: var(--semantic-success-text); border-color: var(--semantic-success-text); }
+.quiz-btn.wrong { background: var(--semantic-danger-bg); color: var(--semantic-danger-text); border-color: var(--semantic-danger-text); }
 
 /* Toggle */
-.toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+.toggle-switch { position: relative; display: inline-block; width: 42px; height: 22px; }
 .toggle-switch input { opacity: 0; width: 0; height: 0; }
-.toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-base); transition: .4s; border-radius: 34px; }
-.toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+.toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-base); transition: .35s; border-radius: 34px; }
+.toggle-slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .35s; border-radius: 50%; }
 input:checked + .toggle-slider { background-color: var(--primary); }
 input:checked + .toggle-slider:before { transform: translateX(20px); }
 
 /* Modales */
 .modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 100;
+    inset: 0;
+    background: rgba(9, 14, 26, 0.65);
+    z-index: 120;
     display: flex;
     justify-content: center;
     align-items: center;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s;
-    backdrop-filter: blur(3px);
+    transition: opacity 0.25s;
+    backdrop-filter: blur(4px);
 }
 .show { opacity: 1 !important; visibility: visible !important; }
 
@@ -279,8 +449,8 @@ input:checked + .toggle-slider:before { transform: translateX(20px); }
     transform-origin: center center;
 }
 
-/* Pestañas */
-.tab-btn { padding: 8px 12px; border-bottom: 2px solid transparent; font-weight: 500; color: var(--text-muted); font-size: 0.85rem; }
+/* Pestañas de Modal */
+.tab-btn { padding: 8px 10px; border-bottom: 2px solid transparent; font-weight: 500; color: var(--text-muted); font-size: 0.85rem; }
 .tab-btn.active { border-bottom-color: var(--primary); color: var(--primary); font-weight: 700; }
 .tab-pane { display: none; }
 .tab-pane.active { display: block; }
@@ -289,3 +459,41 @@ input:checked + .toggle-slider:before { transform: translateX(20px); }
 .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .custom-scrollbar::-webkit-scrollbar-thumb { background-color: var(--border-base); border-radius: 20px; }
+
+/* Tonnetz Pantalla Completa (Desktop + iOS/Android) */
+.tonnetz-fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 95 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+}
+
+/* Tríada Aumentada Central (Cube Dance) */
+.aug-center-circle {
+    fill: var(--bg-panel);
+    stroke: #f59e0b;
+    stroke-width: 1.8px;
+    stroke-dasharray: 4 2;
+    transition: all 0.2s ease;
+}
+.aug-center-circle:hover {
+    fill: rgba(245, 158, 11, 0.16);
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5));
+}
+.aug-center-title {
+    fill: #f59e0b;
+    font-size: 11px;
+    font-weight: 800;
+    pointer-events: none;
+}
+.aug-center-sub {
+    fill: var(--text-muted);
+    font-size: 8.5px;
+    font-weight: 700;
+    pointer-events: none;
+}

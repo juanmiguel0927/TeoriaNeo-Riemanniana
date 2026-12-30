@@ -1,11 +1,17 @@
 {
+  "id": "./",
   "name": "Explorador Neo-Riemanniano",
   "short_name": "Neo-Riemanniano",
   "description": "La geometría de las relaciones armónicas. Explorador interactivo de Tonnetz, Ciclos Hexatónicos, Regiones de Weitzmann y análisis armónico.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "background_color": "#0b1120",
-  "theme_color": "#06b6d4",
+  "theme_color": "#4f46e5",
   "orientation": "any",
   "lang": "es",
   "icons": [

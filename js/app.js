@@ -265,11 +265,47 @@ function updateSetRelationshipsDisplay() {
     const hex = getHexatonicCycleForTriad(currentTriad);
     const wei = getWeitzmannRegionForTriad(currentTriad);
 
+    const hexName = hex ? hex.name : "-";
+    const weiName = wei ? wei.name : "-";
+
     const hexEl = getElement("currentHexatonicCycle");
-    if (hexEl) hexEl.textContent = hex ? hex.name : "-";
+    if (hexEl) hexEl.textContent = hexName;
 
     const weiEl = getElement("currentWeitzmannRegion");
-    if (weiEl) weiEl.textContent = wei ? wei.name : "-";
+    if (weiEl) weiEl.textContent = weiName;
+
+    const heroHex = getElement("heroCycleBadge");
+    if (heroHex) heroHex.textContent = hexName;
+
+    const heroWei = getElement("heroRegionBadge");
+    if (heroWei) heroWei.textContent = weiName;
+}
+
+// --- NAVEGACIÓN MÓVIL (BOTTOM NAV + SEGMENTED CONTROL) ---
+function switchMobileTab(tabName) {
+    document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.navTarget === tabName);
+    });
+    document.querySelectorAll('[data-mobile-tab]').forEach(sec => {
+        sec.classList.toggle('mobile-active', sec.dataset.mobileTab === tabName);
+    });
+    if (window.innerWidth < 1024) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+function switchMobileMapSubTab(which) {
+    const tonnetzBtn = getElement('subTabTonnetzBtn');
+    const circleBtn = getElement('subTabCircleBtn');
+    const tonnetzPane = getElement('tonnetzCardPane');
+    const circlePane = getElement('circleCardPane');
+    if (!tonnetzPane || !circlePane) return;
+
+    const showTonnetz = which === 'tonnetz';
+    if (tonnetzBtn) tonnetzBtn.classList.toggle('active', showTonnetz);
+    if (circleBtn) circleBtn.classList.toggle('active', !showTonnetz);
+    tonnetzPane.classList.toggle('mobile-subpane-hidden', !showTonnetz);
+    circlePane.classList.toggle('mobile-subpane-hidden', showTonnetz);
 }
 
 function populateStartChordSelect() {
@@ -378,6 +414,10 @@ function applyFoundRoute() {
     updateVoicing(cmidi);
     clearRoutePreview();
     updateUI();
+    if (window.innerWidth < 1024) {
+        switchMobileTab('tonnetz');
+        switchMobileMapSubTab('tonnetz');
+    }
     toggleHistoryPlayback();
 }
 
@@ -416,6 +456,87 @@ function handleOperation(op) {
         displayOperationExplanation(op, p, n, fM, tM);
         playProgression(fM, tM);
     }
+}
+
+// --- BIBLIOTECA DE PROGRESIONES PERSONALES Y ENLACES COMPARTIBLES ---
+const SAVED_PROG_KEY = 'nr_saved_progressions';
+
+function getSavedProgressions() {
+    try {
+        return JSON.parse(localStorage.getItem(SAVED_PROG_KEY) || '[]');
+    } catch (e) {
+        return [];
+    }
+}
+
+function populateSavedProgressionsSelect() {
+    const sel = getElement('savedProgressionsSelect');
+    if (!sel) return;
+    const list = getSavedProgressions();
+    sel.innerHTML = '<option value="">📂 Mis Progresiones...</option>';
+    list.forEach((item, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${item.name} (${item.chords.length} ac.)`;
+        sel.appendChild(opt);
+    });
+}
+
+function getCurrentChordSequenceNames() {
+    if (!history || history.length === 0) return currentTriad ? [currentTriad.name] : [];
+    return [history[0].from, ...history.map(h => h.to)];
+}
+
+function loadChordSequenceFromArray(chordNames) {
+    if (!Array.isArray(chordNames) || chordNames.length < 2) return;
+    const input = getElement('freeAnalysisInput');
+    if (input) {
+        input.value = chordNames.map(c => c.replace(' Mayor', '').replace(' menor', 'm')).join(' ');
+        runFreeAnalysis();
+    }
+}
+
+function saveCurrentProgression() {
+    const chords = getCurrentChordSequenceNames();
+    if (chords.length < 2) return;
+    const name = prompt('Nombre para esta progresión:', `Progresión ${getSavedProgressions().length + 1}`);
+    if (!name || !name.trim()) return;
+    const list = getSavedProgressions();
+    list.push({ name: name.trim(), chords });
+    try { localStorage.setItem(SAVED_PROG_KEY, JSON.stringify(list)); } catch (e) {}
+    populateSavedProgressionsSelect();
+}
+
+function shareCurrentProgression() {
+    const chords = getCurrentChordSequenceNames();
+    if (chords.length === 0) return;
+    const compact = chords.map(c => c.replace(' Mayor', '').replace(' menor', 'm').replace(/♯/g, '#').replace(/♭/g, 'b')).join(',');
+    const url = `${location.origin}${location.pathname}?chords=${encodeURIComponent(compact)}`;
+    const btn = getElement('shareProgressionBtn');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+            if (btn) {
+                const orig = btn.textContent;
+                btn.textContent = '✓ Copiado';
+                setTimeout(() => { btn.textContent = orig; }, 1600);
+            }
+        }).catch(() => prompt('Copia este enlace:', url));
+    } else {
+        prompt('Copia este enlace:', url);
+    }
+}
+
+function populateSeventhRootSelect() {
+    const sel = getElement('seventhRootSelect');
+    if (!sel) return;
+    sel.innerHTML = '';
+    for (let pc = 0; pc < 12; pc++) {
+        const opt = document.createElement('option');
+        opt.value = String(pc);
+        opt.textContent = canonicalSpelling[enharmonicPreference][pc];
+        sel.appendChild(opt);
+    }
+    if (typeof currentSeventh !== 'undefined') sel.value = String(currentSeventh.rootPc);
 }
 
 // --- INICIALIZACIÓN ---
@@ -589,6 +710,124 @@ window.addEventListener('DOMContentLoaded', () => {
     if (midiBtn && typeof connectMidiKeyboard === 'function') {
         midiBtn.onclick = connectMidiKeyboard;
     }
+
+    // Bottom Navigation Bar (móvil/tablet < 1024px)
+    document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            switchMobileTab(btn.dataset.navTarget);
+        });
+    });
+
+    // Segmented Control (Tonnetz | Círculo en móvil)
+    const subTonnetz = getElement('subTabTonnetzBtn');
+    const subCircle = getElement('subTabCircleBtn');
+    if (subTonnetz) subTonnetz.onclick = () => switchMobileMapSubTab('tonnetz');
+    if (subCircle) subCircle.onclick = () => switchMobileMapSubTab('circle');
+
+    // Zoom, Reset y Pantalla Completa en Tonnetz
+    const zIn = getElement('tonnetzZoomInBtn');
+    const zOut = getElement('tonnetzZoomOutBtn');
+    const zReset = getElement('tonnetzZoomResetBtn');
+    const zFull = getElement('tonnetzFullscreenBtn');
+    if (zIn) zIn.onclick = () => zoomTonnetz(1.22);
+    if (zOut) zOut.onclick = () => zoomTonnetz(0.82);
+    if (zReset) zReset.onclick = () => resetTonnetzZoom();
+    if (zFull) zFull.onclick = () => toggleTonnetzFullscreen();
+
+    // Cube Dance: salto rápido entre los 4 sistemas hexatónicos
+    document.querySelectorAll('[data-cube-cycle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.cubeCycle, 10);
+            if (hexatonicCycles[idx] && hexatonicCycles[idx].members[0]) {
+                jumpToTriad(hexatonicCycles[idx].members[0]);
+            }
+        });
+    });
+
+    // Tempo (BPM), Loop y Arpegio en Historial
+    const bpmSlider = getElement('historyBpmSlider');
+    if (bpmSlider) bpmSlider.oninput = (e) => setHistoryBpm(e.target.value);
+
+    const loopToggle = getElement('historyLoopToggle');
+    if (loopToggle) loopToggle.onchange = (e) => { historyLoopEnabled = e.target.checked; };
+
+    const histArpToggle = getElement('historyArpToggle');
+    if (histArpToggle) histArpToggle.onchange = (e) => { historyPlayAsArpeggio = e.target.checked; };
+
+    // Biblioteca de Progresiones y Compartir URL
+    populateSavedProgressionsSelect();
+    const saveProgBtn = getElement('saveProgressionBtn');
+    if (saveProgBtn) saveProgBtn.onclick = saveCurrentProgression;
+
+    const savedSel = getElement('savedProgressionsSelect');
+    if (savedSel) {
+        savedSel.onchange = (e) => {
+            const idx = parseInt(e.target.value, 10);
+            const list = getSavedProgressions();
+            if (!isNaN(idx) && list[idx]) loadChordSequenceFromArray(list[idx].chords);
+        };
+    }
+
+    const delProgBtn = getElement('deleteProgressionBtn');
+    if (delProgBtn) {
+        delProgBtn.onclick = () => {
+            const sel = getElement('savedProgressionsSelect');
+            const idx = sel ? parseInt(sel.value, 10) : NaN;
+            if (isNaN(idx)) return;
+            const list = getSavedProgressions();
+            list.splice(idx, 1);
+            try { localStorage.setItem(SAVED_PROG_KEY, JSON.stringify(list)); } catch (e) {}
+            populateSavedProgressionsSelect();
+        };
+    }
+
+    const shareBtn = getElement('shareProgressionBtn');
+    if (shareBtn) shareBtn.onclick = shareCurrentProgression;
+
+    // Explorador de Tétradas (7ª)
+    populateSeventhRootSelect();
+    if (typeof renderSeventhsExplorer === 'function') renderSeventhsExplorer();
+
+    const toggle7Btn = getElement('toggleSeventhsBtn');
+    const panel7 = getElement('seventhsPanel');
+    const chev7 = getElement('seventhsChevron');
+    if (toggle7Btn && panel7) {
+        toggle7Btn.onclick = () => {
+            const isHidden = panel7.classList.toggle('hidden');
+            if (chev7) chev7.textContent = isHidden ? '▾' : '▴';
+        };
+    }
+    const root7Sel = getElement('seventhRootSelect');
+    const type7Sel = getElement('seventhTypeSelect');
+    const play7Btn = getElement('playSeventhBtn');
+    if (root7Sel) root7Sel.onchange = (e) => {
+        currentSeventh.rootPc = parseInt(e.target.value, 10);
+        resetSeventhRootVoicing();
+        renderSeventhsExplorer();
+        syncSeventhToMainDisplay();
+        playCurrentSeventh(false);
+    };
+    if (type7Sel) type7Sel.onchange = (e) => {
+        currentSeventh.type = e.target.value;
+        resetSeventhRootVoicing();
+        renderSeventhsExplorer();
+        syncSeventhToMainDisplay();
+        playCurrentSeventh(false);
+    };
+    if (play7Btn) play7Btn.onclick = () => {
+        syncSeventhToMainDisplay();
+        playCurrentSeventh(false);
+    };
+
+    // Cargar progresión desde enlace compartible (?chords=C,Em,E,Cm)
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const sharedChords = params.get('chords');
+        if (sharedChords) {
+            const arr = sharedChords.split(',').map(s => s.trim()).filter(Boolean);
+            if (arr.length >= 2) loadChordSequenceFromArray(arr);
+        }
+    } catch (e) {}
 
     // Registro de Service Worker (PWA Offline en HTTP/HTTPS)
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {

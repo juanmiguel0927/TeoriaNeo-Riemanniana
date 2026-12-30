@@ -3,6 +3,99 @@
 let showTonnetzTrail = true;
 let focusTonnetzPathOnly = false;
 let previewRouteTriads = null; // Array de Triad para previsualizar la ruta más corta en el Tonnetz
+let tonnetzViewState = { x: 18, y: 18, w: 640, h: 345, baseX: 18, baseY: 18, baseW: 640, baseH: 345 };
+let tonnetzZoomFactor = 1;
+
+function applyTonnetzViewBox(svg) {
+    if (!svg) svg = document.querySelector("#tonnetzVisualization svg");
+    if (!svg) return;
+    svg.setAttribute("viewBox", `${tonnetzViewState.x.toFixed(1)} ${tonnetzViewState.y.toFixed(1)} ${tonnetzViewState.w.toFixed(1)} ${tonnetzViewState.h.toFixed(1)}`);
+}
+
+function zoomTonnetz(factor) {
+    const svg = document.querySelector("#tonnetzVisualization svg");
+    if (!svg) return;
+    const nextZoom = Math.max(0.75, Math.min(3.0, tonnetzZoomFactor * factor));
+    const ratio = tonnetzZoomFactor / nextZoom;
+    tonnetzZoomFactor = nextZoom;
+
+    const cx = tonnetzViewState.x + tonnetzViewState.w / 2;
+    const cy = tonnetzViewState.y + tonnetzViewState.h / 2;
+    tonnetzViewState.w *= ratio;
+    tonnetzViewState.h *= ratio;
+    tonnetzViewState.x = cx - tonnetzViewState.w / 2;
+    tonnetzViewState.y = cy - tonnetzViewState.h / 2;
+    applyTonnetzViewBox(svg);
+}
+
+function resetTonnetzZoom() {
+    tonnetzZoomFactor = 1;
+    tonnetzViewState.x = tonnetzViewState.baseX;
+    tonnetzViewState.y = tonnetzViewState.baseY;
+    tonnetzViewState.w = tonnetzViewState.baseW;
+    tonnetzViewState.h = tonnetzViewState.baseH;
+    applyTonnetzViewBox();
+}
+
+function toggleTonnetzFullscreen() {
+    const card = getElement('tonnetzCardPane');
+    if (!card) return;
+    const isFull = card.classList.toggle('tonnetz-fullscreen');
+    const btn = getElement('tonnetzFullscreenBtn');
+    if (btn) btn.textContent = isFull ? '✕' : '⛶';
+    document.body.classList.toggle('overflow-hidden', isFull);
+}
+
+function attachTonnetzPanZoom(svg) {
+    if (!svg) return;
+    let isPointerDown = false;
+    let didDrag = false;
+    let startClientX = 0, startClientY = 0;
+    let startViewX = 0, startViewY = 0;
+
+    svg.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoomTonnetz(e.deltaY < 0 ? 1.15 : 0.87);
+    }, { passive: false });
+
+    svg.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        isPointerDown = true;
+        didDrag = false;
+        startClientX = e.clientX;
+        startClientY = e.clientY;
+        startViewX = tonnetzViewState.x;
+        startViewY = tonnetzViewState.y;
+    });
+
+    svg.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const dxPx = e.clientX - startClientX;
+        const dyPx = e.clientY - startClientY;
+        if (Math.hypot(dxPx, dyPx) > 6) {
+            didDrag = true;
+            const rect = svg.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                tonnetzViewState.x = startViewX - (dxPx / rect.width) * tonnetzViewState.w;
+                tonnetzViewState.y = startViewY - (dyPx / rect.height) * tonnetzViewState.h;
+                applyTonnetzViewBox(svg);
+            }
+        }
+    });
+
+    const endDrag = () => { isPointerDown = false; };
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+    svg.addEventListener('pointerleave', endDrag);
+
+    svg.addEventListener('click', (e) => {
+        if (didDrag) {
+            e.stopPropagation();
+            e.preventDefault();
+            didDrag = false;
+        }
+    }, true);
+}
 
 function computeTonnetzTriangleChain(triadSequence) {
     const chain = [];
@@ -233,7 +326,7 @@ function updateCircleVisualization(act, prev) {
 
     const titleEl = document.getElementById("circleTitle");
     if (titleEl) {
-        titleEl.textContent = currentVisualizationMode === 'rn' ? "Región de Weitzmann" : "Círculo Hexatónico";
+        titleEl.textContent = currentVisualizationMode === 'rn' ? "Región de Weitzmann" : "Ciclo Hexatónico";
     }
 
     if (!cycle) return;
@@ -353,6 +446,57 @@ function updateCircleVisualization(act, prev) {
     });
 
     svg.appendChild(labelsGroup);
+
+    // --- CUBE DANCE: TRÍADA AUMENTADA PIVOTE EN EL CENTRO (MODO HEXATÓNICO L/P) ---
+    if (currentVisualizationMode === 'lp') {
+        const majorMembers = cycle.members.filter(m => m.type === 'major');
+        if (majorMembers.length === 3) {
+            const augNotes = majorMembers.map(m => getPreferredSpelling(m).root);
+            const augMidi = augNotes.map(n => Tone.Frequency(n.replace('♯', '#').replace('♭', 'b') + '4').toMidi());
+
+            // Triángulo sutil uniendo las 3 tríadas mayores del sistema hexatónico
+            const augG = document.createElementNS(svgNS, "g");
+            augG.setAttribute("class", "cursor-pointer group");
+
+            const title = document.createElementNS(svgNS, "title");
+            title.textContent = `Tríada Aumentada pivote [${augNotes.join('–')}] (clic para escuchar — Cube Dance)`;
+            augG.appendChild(title);
+
+            const hexCircle = document.createElementNS(svgNS, "circle");
+            hexCircle.setAttribute("cx", cx);
+            hexCircle.setAttribute("cy", cy);
+            hexCircle.setAttribute("r", 30);
+            hexCircle.setAttribute("class", "aug-center-circle");
+            augG.appendChild(hexCircle);
+
+            const augTitle = document.createElementNS(svgNS, "text");
+            augTitle.setAttribute("x", cx);
+            augTitle.setAttribute("y", cy - 2);
+            augTitle.setAttribute("text-anchor", "middle");
+            augTitle.setAttribute("class", "aug-center-title");
+            augTitle.textContent = `${augNotes[0]}+`;
+            augG.appendChild(augTitle);
+
+            const augSub = document.createElementNS(svgNS, "text");
+            augSub.setAttribute("x", cx);
+            augSub.setAttribute("y", cy + 12);
+            augSub.setAttribute("text-anchor", "middle");
+            augSub.setAttribute("class", "aug-center-sub");
+            augSub.textContent = augNotes.join('·');
+            augG.appendChild(augSub);
+
+            augG.addEventListener("click", () => {
+                startAudioContext();
+                if (!isMuted) {
+                    const notes = augMidi.map(m => Tone.Frequency(m, "midi").toNote());
+                    synth.triggerAttackRelease(notes, "1n");
+                    highlightKeys(augMidi);
+                }
+            });
+
+            svg.appendChild(augG);
+        }
+    }
 }
 
 function drawFullTonnetz() {
@@ -473,13 +617,13 @@ function drawFullTonnetz() {
         g.classList.add("tonnetz-node-group");
 
         const c = document.createElementNS(svgNS, "circle");
-        c.setAttribute("r", 14);
+        c.setAttribute("r", 15.5);
         c.setAttribute("class", "tonnetz-node-circle node-base");
 
         const t = document.createElementNS(svgNS, "text");
         t.textContent = n.note;
         t.setAttribute("text-anchor", "middle");
-        t.setAttribute("y", 4);
+        t.setAttribute("y", 4.5);
         t.setAttribute("class", "tonnetz-node-text node-text");
 
         g.appendChild(c);
@@ -496,15 +640,19 @@ function drawFullTonnetz() {
     if (focusTriangles && visibleNodes.length > 0) {
         const xs = visibleNodes.map(n => n.x + 40);
         const ys = visibleNodes.map(n => n.y + 40);
-        const pad = 55;
+        const pad = 45;
         const minX = Math.min(...xs) - pad;
         const minY = Math.min(...ys) - pad;
-        const w = Math.max(220, (Math.max(...xs) - Math.min(...xs)) + pad * 2);
-        const h = Math.max(180, (Math.max(...ys) - Math.min(...ys)) + pad * 2);
-        svg.setAttribute("viewBox", `${minX} ${minY} ${w} ${h}`);
+        const w = Math.max(200, (Math.max(...xs) - Math.min(...xs)) + pad * 2);
+        const h = Math.max(160, (Math.max(...ys) - Math.min(...ys)) + pad * 2);
+        tonnetzViewState = { x: minX, y: minY, w, h, baseX: minX, baseY: minY, baseW: w, baseH: h };
+        tonnetzZoomFactor = 1;
     } else {
-        svg.setAttribute("viewBox", "-15 -10 680 410");
+        tonnetzViewState = { x: 18, y: 18, w: 640, h: 345, baseX: 18, baseY: 18, baseW: 640, baseH: 345 };
+        tonnetzZoomFactor = 1;
     }
+    applyTonnetzViewBox(svg);
+    attachTonnetzPanZoom(svg);
 
     div.appendChild(svg);
 
